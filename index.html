@@ -1,0 +1,46 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Sức mạnh thị trường</title><style>
+:root{--bg:#f7f7f4;--cd:#fff;--tx:#1b1b19;--mu:#6c6c66;--ln:#e5e4dd;--ac:#1d4ed8;--up:#0a8f5b;--dn:#d4352f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--cd:#1e1e1c;--tx:#eeeee9;--mu:#9b9b94;--ln:#35352f;--ac:#7aa2ff;--up:#2fc58a;--dn:#ff6f6a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141413;--cd:#1e1e1c;--tx:#eeeee9;--mu:#9b9b94;--ln:#35352f;--ac:#7aa2ff;--up:#2fc58a;--dn:#ff6f6a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);display:flex;gap:4px;overflow-x:auto;padding:8px 12px;border-bottom:1px solid var(--ln);z-index:5}
+nav button{white-space:nowrap;border:0;background:none;color:var(--mu);padding:8px 12px;border-radius:8px;font:inherit;cursor:pointer}
+nav button.on{background:var(--cd);color:var(--tx);font-weight:600;box-shadow:0 0 0 1px var(--ln)}
+main{max-width:960px;margin:0 auto;padding:16px 12px 60px}h2{margin:4px 0 12px;font-size:20px}
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.st{background:var(--cd);border:1px solid var(--ln);border-radius:12px;padding:10px 12px}.st span{display:block;color:var(--mu);font-size:12px}.st b{font-size:18px}
+.up{color:var(--up)}.dn{color:var(--dn)}.mu{color:var(--mu);font-size:13px}.row{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}th{color:var(--mu);font-weight:500;font-size:12px}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--cd)}tr.cl{cursor:pointer}tr.cl:hover{background:var(--bg)}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;width:100%;min-width:0}textarea{min-height:70px}
+label{display:block;font-size:12px;color:var(--mu)}.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:10px}
+.b{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;cursor:pointer}.b.g{background:none;color:var(--mu);border:1px solid var(--ln)}
+.rg button{border:1px solid var(--ln);background:none;color:var(--mu);border-radius:6px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer;margin-right:4px}.rg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+img.th{height:54px;border-radius:6px;border:1px solid var(--ln)}.imgs{display:flex;gap:8px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 16px;border-radius:20px;opacity:0;transition:opacity .2s;z-index:20;pointer-events:none}
+
+h1{font-size:22px;margin:4px 0 4px}</style></head><body><main id="app">Đang tải dữ liệu...</main><script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CH={},W=640;let ROWS=[],rng=365;
+function chart(id,title,L,V,o={}){const n=V.length;if(!n)return`<div class=card><b>${title}</b><div class=mu>Chưa có dữ liệu</div></div>`;
+const H=250,l=64,r=16,t=14,b=46,a=Math.min(0,...V),z=Math.max(0,...V),pd=(z-a)*.08||1,mn=a<0?a-pd:a,mx=z>0?z+pd:z,sp=mx-mn||1,iw=W-l-r,X=i=>l+(n==1?iw/2:(o.t?(o.t[i]-o.t[0])/((o.t[n-1]-o.t[0])||1):i/(n-1))*iw),Y=v=>t+(mx-v)/sp*(H-t-b),f=o.f||(v=>v.toFixed(1)+'%'),ft=o.ft||f,fd=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s.slice(8)+'/'+s.slice(5,7)+'/'+s.slice(2,4):s,xl=o.xl||L;CH[id]={L,V,X,f,x:o.x};
+const raw=sp/5,mg=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(k=>k*mg).find(s=>s>=raw),tk=[];for(let v=Math.ceil(mn/st-1e-9)*st;v<=mx+1e-9;v+=st)tk.push(+v.toFixed(6));
+let g=tk.map(v=>`<line x1=${l} x2=${W-r} y1=${Y(v).toFixed(1)} y2=${Y(v).toFixed(1)} stroke="var(--ln)" ${v==0?'stroke-width=1.5 style="stroke:var(--mu)"':''}/><text x=${l-6} y=${(Y(v)+4).toFixed(1)} text-anchor=end font-size=11 fill="var(--mu)">${ft(v)}</text>`).join('');
+const p=V.map((v,i)=>[X(i),Y(v)]);let d='M'+p[0].map(k=>k.toFixed(1)).join(',');
+if(o.smooth&&n>2){for(let i=0;i<n-1;i++){const a0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;d+=`C${(p1[0]+(p2[0]-a0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-a0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}}else d+=p.slice(1).map(k=>'L'+k.map(q=>q.toFixed(1)).join(',')).join('');
+g+=`<path d="${d}" fill=none stroke="${o.c||'var(--ac)'}" stroke-width=2 />`;
+if(o.dots)g+=p.map(k=>`<circle cx=${k[0].toFixed(1)} cy=${k[1].toFixed(1)} r=3.5 fill="var(--ac)"/>`).join('')+(n<=25?p.map((k,i)=>`<text x=${k[0].toFixed(1)} y=${(k[1]-8).toFixed(1)} font-size=10 text-anchor=${i==n-1&&n>1?'end':i==0&&n>1?'start':'middle'} fill="var(--mu)">${V[i].toFixed(1)}</text>`).join(''):'');
+const m=Math.min(n,6);
+g+=[...new Set(Array.from({length:m},(_,k)=>m==1?0:Math.round(k*(n-1)/(m-1))))].map(i=>`<text x=${X(i).toFixed(1)} y=${H-b+16} text-anchor=${i==n-1&&n>1?'end':i==0&&n>1?'start':'middle'} font-size=11 fill="var(--mu)">${esc(fd(xl[i]))}</text>`).join('')+`<text transform="rotate(-90 12 ${(t+H-b)/2})" x=12 y=${(t+H-b)/2} text-anchor=middle font-size=12 fill="var(--tx)">${esc(o.yt||'Tỉ lệ (%)')}</text><text x=${(l+W-r)/2} y=${H-6} text-anchor=middle font-size=12 fill="var(--tx)">${esc(o.xt||'Thời gian (ngày giao dịch)')}</text>`;
+return`<div class=card><div class=row><b>${title}</b><span class=mu id=t${id}>Chạm / rê chuột vào đồ thị để xem</span></div><svg data-c=${id} viewBox="0 0 ${W} ${H}" style="width:100%;touch-action:pan-y">${g}</svg></div>`}
+function tipf(e){const s=e.target.closest&&e.target.closest('svg[data-c]');if(!s)return;const c=CH[s.dataset.c],r=s.getBoundingClientRect(),xv=(e.clientX-r.left)/r.width*W;let b=0,d=1e9;c.V.forEach((_,i)=>{const k=Math.abs(c.X(i)-xv);if(k<d){d=k;b=i}});$('#t'+s.dataset.c).textContent=c.L[b]+': '+c.f(c.V[b])+(c.x?' · '+c.x[b]:'')}
+document.addEventListener('pointermove',tipf);document.addEventListener('pointerdown',tipf);
+const SER=[['ma20','% cổ phiếu trên MA20','#1d4ed8'],['ma50','% cổ phiếu trên MA50','#7c3aed'],['ma200','% cổ phiếu trên MA200','#b45309'],['high','% cổ phiếu tạo đỉnh 52 tuần mới','#0a8f5b'],['low','% cổ phiếu tạo đáy 52 tuần mới','#d4352f']];
+function parse(t){const L=t.trim().split(/\r?\n/),h=L[0].split(',');return L.slice(1).map(l=>{const c=l.split(','),o={};h.forEach((k,i)=>o[k]=k=='date'?c[i]:(c[i]===''||c[i]===undefined?null:+c[i]));return o})}
+function render(){const last=ROWS[ROWS.length-1],cut=rng?new Date(Date.parse(last.date)-rng*864e5).toISOString().slice(0,10):'';
+$('#app').innerHTML='<h1>Sức mạnh thị trường</h1><div class=mu style="margin-bottom:12px">Dữ liệu đến '+last.date+' · tổng '+last.total+' cổ phiếu thường</div><div class="rg card">'+[['3 tháng',93],['6 tháng',186],['1 năm',365],['2 năm',730],['Tất cả',0]].map(([l,v])=>`<button class="${rng==v?'on':''}" onclick="rng=${v};render()">${l}</button>`).join('')+'</div>'+SER.map(([k,t,c])=>{const R=ROWS.filter(r=>r[k]!=null&&r.total&&r.date>=cut);return chart(k,t,R.map(r=>r.date),R.map(r=>r[k]/r.total*100),{c,t:R.map(r=>Date.parse(r.date)/864e5),yt:'Tỉ lệ so với toàn thị trường (%)',x:R.map(r=>r[k]+' / '+r.total+' cổ phiếu')})}).join('')}
+fetch('data/breadth.csv?'+Date.now()).then(r=>r.text()).then(t=>{ROWS=parse(t).sort((a,b)=>a.date<b.date?-1:1);render()}).catch(()=>{$('#app').textContent='Không tải được dữ liệu'});
+</script></body></html>

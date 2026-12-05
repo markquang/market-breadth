@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Cập nhật data/breadth.csv mỗi ngày từ bộ lọc TradingView (thị trường Việt Nam).
+
+Chạy thử không ghi file:   python scripts/update.py --dry
+Ép chạy cả cuối tuần:      python scripts/update.py --force
+"""
+import csv, json, os, sys, datetime as dt, urllib.request
+from zoneinfo import ZoneInfo
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CSV, STATE, CFG = (os.path.join(ROOT, p) for p in ("data/breadth.csv", "data/state.json", "config.json"))
+FIELDS = ["date", "ma20", "ma50", "ma200", "high", "low", "total"]
+# Tên cột của bộ lọc TradingView. Nếu TradingView đổi tên, chỉ cần sửa ở đây.
+COLS = ["name", "exchange", "type", "typespecs", "close", "high", "low",
+        "SMA20", "SMA50", "SMA200", "price_52_week_high", "price_52_week_low", "volume"]
+
+
+def fetch():
+    body = {"markets": ["vietnam"], "symbols": {"query": {"types": []}, "tickers": []},
+            "options": {"lang": "en"}, "columns": COLS, "range": [0, 4000]}
+    req = urllib.request.Request("https://scanner.tradingview.com/vietnam/scan",
+                                 data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        data = json.load(r)
+    return [dict(zip(COLS, x["d"])) for x in data["data"]]
+
+
+def num(*v):
+    return all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in v)
+
+
+def count(rows, exchanges):
+    st = [r for r in rows if r["type"] == "stock" and "common" in (r["typespecs"] or []) and r["exchange"] in exchanges]
+    out = dict(ma20=0, ma50=0, ma200=0, high=0, low=0)
+    for r in st:
+        for k, f in (("ma20", "SMA20"), ("ma50", "SMA50"), ("ma200", "SMA200")):
+            if num(r["close"], r[f]) and r["close"] > r[f]:
+                out[k] += 1
+        if num(r["high"], r["price_52_week_high"]) and r["high"] >= r["price_52_week_high"] * (1 - 1e-9):
+            out["high"] += 1
+        if num(r["low"], r["price_52_week_low"]) and r["low"] <= r["price_52_week_low"] * (1 + 1e-9):
+            out["low"] += 1
+    return st, out
+
+
+def main():
+    dry, force = "--dry" in sys.argv, "--force" in sys.argv
+    cfg = json.load(open(CFG))
+    today = dt.datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
+    if today.weekday() >= 5 and not force and not dry:
+        print("Cuối tuần, bỏ qua."); return
+    rows = fetch()
+    st, out = count(rows, cfg["exchanges"])
+    if len(st) < 500:
+        sys.exit(f"Chỉ lọc được {len(st)} cổ phiếu, quá ít, có thể TradingView đã đổi dữ liệu. Dừng để không ghi số sai.")
+    total = len(st) if cfg["total"] == "auto" else int(cfg["total"])
+    sig = [round(sum(r["close"] for r in st if num(r["close"])), 2), round(sum(r["volume"] for r in st if num(r["volume"])))]
+    print(f"{today}: {len(st)} cổ phiếu thường lọc được (mẫu số dùng: {total}) ->", out)
+    if dry:
+        print("Chế độ thử, không ghi file. So các số trên với bộ lọc TradingView của bạn."); return
+    state = json.load(open(STATE)) if os.path.exists(STATE) else {}
+    if state.get("sig") == sig and not force:
+        print("Dữ liệu y hệt phiên trước (ngày nghỉ lễ), bỏ qua."); return
+    data = {}
+    for r in csv.DictReader(open(CSV)):
+        data[r["date"]] = r
+    data[today.isoformat()] = {"date": today.isoformat(), **{k: str(v) for k, v in out.items()}, "total": str(total)}
+    with open(CSV, "w", newline="") as f:
+        w = csv.DictWriter(f, FIELDS, lineterminator="\n"); w.writeheader()
+        for d in sorted(data):
+            w.writerow({k: data[d].get(k, "") for k in FIELDS})
+    json.dump({"sig": sig, "date": today.isoformat()}, open(STATE, "w"))
+    print("Đã ghi", CSV)
+
+
+if __name__ == "__main__":
+    main()
