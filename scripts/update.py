@@ -10,21 +10,25 @@ from zoneinfo import ZoneInfo
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CSV, STATE, CFG = (os.path.join(ROOT, p) for p in ("data/breadth.csv", "data/state.json", "config.json"))
 NEAR = 0.15  # ngưỡng "gần đỉnh/gần đáy" = 15%
-FIELDS = ["date", "ma20", "ma50", "ma200", "high", "low", "total"]
+# grp, grp_n: nhóm Bluechip+Midcap+Smallcap trên MA200 (đang nạp từ file, chưa tự động)
+FIELDS = ["date", "ma20", "ma50", "ma200", "high", "low", "total", "grp", "grp_n"]
 # Tên cột của bộ lọc TradingView. Nếu TradingView đổi tên, chỉ cần sửa ở đây.
 COLS = ["name", "exchange", "type", "typespecs", "close", "high", "low",
         "SMA20", "SMA50", "SMA200", "price_52_week_high", "price_52_week_low", "volume"]
 
 
-def fetch():
-    body = {"markets": ["vietnam"], "symbols": {"query": {"types": []}, "tickers": []},
-            "options": {"lang": "en"}, "columns": COLS, "range": [0, 4000]}
+def post(body):
     req = urllib.request.Request("https://scanner.tradingview.com/vietnam/scan",
                                  data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=60) as r:
-        data = json.load(r)
-    return [dict(zip(COLS, x["d"])) for x in data["data"]]
+        return json.load(r)
+
+
+def fetch():
+    body = {"markets": ["vietnam"], "symbols": {"query": {"types": []}, "tickers": []},
+            "options": {"lang": "en"}, "columns": COLS, "range": [0, 4000]}
+    return [dict(zip(COLS, x["d"])) for x in post(body)["data"]]
 
 
 def num(*v):
@@ -55,7 +59,7 @@ def main():
     rows = fetch()
     st, out = count(rows, cfg["exchanges"])
     if len(st) < 500:
-        sys.exit(f"Chỉ lọc được {len(st)} cổ phiếu, quá ít, có thể TradingView đã đổi dữ liệu. Dừng để không ghi số sai.")
+        sys.exit(f"Chỉ lọc được {len(st)} cổ phiếu thường, quá ít, có thể TradingView đã đổi dữ liệu. Dừng để không ghi số sai.")
     total = len(st) if cfg["total"] == "auto" else int(cfg["total"])
     sig = [round(sum(r["close"] for r in st if num(r["close"])), 2), round(sum(r["volume"] for r in st if num(r["volume"])))]
     print(f"{today}: {len(st)} cổ phiếu thường lọc được (mẫu số dùng: {total}) ->", out)
