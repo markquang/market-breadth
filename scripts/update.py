@@ -3,6 +3,7 @@
 
 Chạy thử không ghi file:   python scripts/update.py --dry
 Ép chạy cả cuối tuần:      python scripts/update.py --force
+Chỉ lấy giá đóng cửa:      python scripts/update.py --prices   (chỉ ghi data/prices.json, không đụng breadth.csv)
 """
 import csv, json, os, sys, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
@@ -61,10 +62,10 @@ def prices_of(st):
 
 
 def main():
-    dry, force = "--dry" in sys.argv, "--force" in sys.argv
+    dry, force, only_prices = "--dry" in sys.argv, "--force" in sys.argv, "--prices" in sys.argv
     cfg = json.load(open(CFG))
     today = dt.datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
-    if today.weekday() >= 5 and not force and not dry:
+    if today.weekday() >= 5 and not force and not dry and not only_prices:
         print("Cuối tuần, bỏ qua."); return
     rows = fetch()
     st, out = count(rows, cfg["exchanges"])
@@ -81,6 +82,11 @@ def main():
         pr = prices_of(st)
         print(f"Giá đóng cửa ({len(pr)} mã), mẫu để so với TradingView:", {k: pr.get(k) for k in ("VCB", "HPG", "FPT", "VIC", "SSI")})
         print("Chế độ thử, không ghi file. So các số trên với bộ lọc TradingView của bạn."); return
+    if only_prices:
+        pr = prices_of(st)
+        with open(PRICES, "w", encoding="utf-8") as f:
+            json.dump({"date": today.isoformat(), "prices": dict(sorted(pr.items()))}, f, separators=(",", ":"))
+        print(f"Đã ghi {len(pr)} giá đóng cửa vào", PRICES, "(không đụng breadth.csv)"); return
     state = json.load(open(STATE)) if os.path.exists(STATE) else {}
     if state.get("sig") == sig and not force:
         print("Dữ liệu y hệt phiên trước (ngày nghỉ lễ), bỏ qua."); return
