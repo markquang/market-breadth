@@ -1,0 +1,21 @@
+{
+ "breaks": [
+  {
+   "from": "2026-11-27",
+   "to": "2026-12-04",
+   "note": "Dừng cập nhật thủ công từ 27/11. Dữ liệu tự động bắt đầu lại từ 04/12/2026"
+  }
+ ],
+ "marks": [
+  {
+   "date": "2026-12-04",
+   "charts": [
+    "high",
+    "low",
+    "combo",
+    "ratio"
+   ],
+   "note": "Từ đây gần đỉnh/gần đáy 52 tuần cập nhật theo ngày (trước đó: theo tuần)"
+  }
+ ]
+}

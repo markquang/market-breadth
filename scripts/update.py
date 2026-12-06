@@ -4,14 +4,16 @@
 Chạy thử không ghi file:   python scripts/update.py --dry
 Ép chạy cả cuối tuần:      python scripts/update.py --force
 Chỉ lấy giá đóng cửa:      python scripts/update.py --prices   (chỉ ghi data/prices.json, không đụng breadth.csv)
+Gắn ngày thủ công:         python scripts/update.py --date 2026-12-04   (dùng khi chạy bù vào cuối tuần)
+Chỉ in số nhóm chỉ số:     python scripts/update.py --dry   (có in số mã của VN30, VNMIDCAP, VNSMALLCAP)
 """
-import csv, json, os, sys, datetime as dt, urllib.request
+import csv, json, os, re, sys, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CSV, STATE, CFG, PRICES = (os.path.join(ROOT, p) for p in ("data/breadth.csv", "data/state.json", "config.json", "data/prices.json"))
 NEAR = 0.15  # ngưỡng "gần đỉnh/gần đáy" = 15%
-# grp, grp_n: nhóm Bluechip+Midcap+Smallcap trên MA200 (đang nạp từ file, chưa tự động)
+# grp, grp_n: nhóm Bluechip+Midcap+Smallcap (VN30 + VNMIDCAP + VNSMALLCAP) có giá trên MA200 / số mã của nhóm
 FIELDS = ["date", "ma20", "ma50", "ma200", "high", "low", "total", "grp", "grp_n"]
 # Tên cột của bộ lọc TradingView. Nếu TradingView đổi tên, chỉ cần sửa ở đây.
 COLS = ["name", "exchange", "type", "typespecs", "close", "high", "low",
@@ -30,6 +32,43 @@ def fetch():
     body = {"markets": ["vietnam"], "symbols": {"query": {"types": []}, "tickers": []},
             "options": {"lang": "en"}, "columns": COLS, "range": [0, 4000]}
     return [dict(zip(COLS, x["d"])) for x in post(body)["data"]]
+
+
+# Ba chỉ số tạo nên nhóm. Mỗi chỉ số thử vài cách gọi, vì không chắc TradingView dùng cách nào.
+GROUP_INDEXES = ["VN30", "VNMIDCAP", "VNSMALLCAP"]
+
+
+def index_members(name):
+    """Danh sách mã thuộc một chỉ số, hoặc None nếu TradingView không trả về."""
+    for tag in (f"SYML:HOSE;{name}", f"SYML:HNX;{name}"):
+        try:
+            body = {"markets": ["vietnam"], "symbols": {"query": {"types": []}, "tickers": [], "symbolset": [tag]},
+                    "options": {"lang": "en"}, "columns": ["name"], "range": [0, 1000]}
+            names = {str(x["d"][0]).upper() for x in post(body)["data"]}
+            if 5 <= len(names) <= 800:  # nếu bộ lọc bị bỏ qua, sẽ trả về cả thị trường (>1000 mã)
+                return names
+        except Exception as e:  # noqa: BLE001
+            print(f"  {name}: cách gọi {tag} lỗi: {e}")
+    return None
+
+
+def group_count(st):
+    """(số mã nhóm trên MA200, số mã của nhóm) hoặc None nếu không lấy được thành phần chỉ số."""
+    members, info = set(), []
+    for n in GROUP_INDEXES:
+        m = index_members(n)
+        info.append(f"{n}={len(m) if m else 'KHÔNG LẤY ĐƯỢC'}")
+        if not m:
+            print("Nhóm chỉ số:", ", ".join(info), "-> bỏ qua cột nhóm hôm nay để không ghi số sai.")
+            return None
+        members |= m
+    grp = [r for r in st if str(r["name"]).upper() in members]
+    above = sum(1 for r in grp if num(r["close"], r["SMA200"]) and r["close"] > r["SMA200"])
+    print("Nhóm chỉ số:", ", ".join(info), f"-> gộp {len(members)} mã, có dữ liệu {len(grp)} mã, trên MA200: {above}")
+    if len(grp) < 100:
+        print("Quá ít mã khớp, bỏ qua cột nhóm hôm nay.")
+        return None
+    return above, len(grp)
 
 
 def num(*v):
@@ -65,7 +104,15 @@ def main():
     dry, force, only_prices = "--dry" in sys.argv, "--force" in sys.argv, "--prices" in sys.argv
     cfg = json.load(open(CFG))
     today = dt.datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
-    if today.weekday() >= 5 and not force and not dry and not only_prices:
+    given = os.environ.get("UPDATE_DATE", "").strip()
+    if "--date" in sys.argv and sys.argv.index("--date") + 1 < len(sys.argv):
+        given = sys.argv[sys.argv.index("--date") + 1]
+    if given:
+        if not re.fullmatch(r"\d{4}-\d\d-\d\d", given):
+            sys.exit(f"Ngày '{given}' sai định dạng, cần dạng 2026-12-04.")
+        today = dt.date.fromisoformat(given)
+        print(f"Gắn ngày thủ công: {today} (dữ liệu là giá chốt phiên gần nhất của TradingView)")
+    if today.weekday() >= 5 and not force and not dry and not only_prices and not given:
         print("Cuối tuần, bỏ qua."); return
     rows = fetch()
     st, out = count(rows, cfg["exchanges"])
@@ -81,6 +128,8 @@ def main():
             print(f"  trong {int(n * 100)}%: gần đỉnh {o['high']}, gần đáy {o['low']}")
         pr = prices_of(st)
         print(f"Giá đóng cửa ({len(pr)} mã), mẫu để so với TradingView:", {k: pr.get(k) for k in ("VCB", "HPG", "FPT", "VIC", "SSI")})
+        print("Thử lấy nhóm chỉ số:")
+        group_count(st)
         print("Chế độ thử, không ghi file. So các số trên với bộ lọc TradingView của bạn."); return
     if only_prices:
         pr = prices_of(st)
@@ -94,6 +143,9 @@ def main():
     for r in csv.DictReader(open(CSV)):
         data[r["date"]] = r
     data[today.isoformat()] = {"date": today.isoformat(), **{k: str(v) for k, v in out.items()}, "total": str(total)}
+    g = group_count(st)
+    if g:
+        data[today.isoformat()].update(grp=str(g[0]), grp_n=str(g[1]))
     with open(CSV, "w", newline="") as f:
         w = csv.DictWriter(f, FIELDS, lineterminator="\n"); w.writeheader()
         for d in sorted(data):
