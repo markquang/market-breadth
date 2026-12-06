@@ -1,12 +1,16 @@
 name: Cap nhat suc manh thi truong
 on:
   schedule:
-    - cron: "15 8 * * 1-5"
-    - cron: "30 9 * * 1-5"
-  workflow_dispatch:
+    - cron: "15 8 * * 1-5"   # 15:15 giờ Việt Nam - lần chạy chính, thứ Hai đến thứ Sáu
+    - cron: "30 9 * * 1-5"   # 16:30 giờ Việt Nam - chạy lại dự phòng (ghi đè đúng ngày đó, không bị trùng dòng)
+  workflow_dispatch:          # nút chạy tay trong tab Actions
     inputs:
       dry:
-        description: "Chay thu, chi in so, khong ghi du lieu"
+        description: "Chạy thử, chỉ in số, không ghi dữ liệu"
+        type: boolean
+        default: false
+      prices:
+        description: "Chi lay gia dong cua (ghi prices.json, khong dong vao du lieu suc manh thi truong)"
         type: boolean
         default: false
 permissions:
@@ -19,7 +23,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python scripts/update.py ${{ github.event.inputs.dry == 'true' && '--dry' || '' }}
+      - run: python scripts/update.py ${{ github.event.inputs.dry == 'true' && '--dry' || '' }} ${{ github.event.inputs.prices == 'true' && '--prices' || '' }}
       - name: Luu du lieu moi
         run: |
           git config user.name "market-bot"
