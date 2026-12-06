@@ -8,7 +8,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);display:flex;gap:4px;overflow-x:auto;padding:8px 12px;border-bottom:1px solid var(--ln);z-index:5}
 nav button{white-space:nowrap;border:0;background:none;color:var(--mu);padding:8px 12px;border-radius:8px;font:inherit;cursor:pointer}
 nav button.on{background:var(--cd);color:var(--tx);font-weight:600;box-shadow:0 0 0 1px var(--ln)}
-main{max-width:1760px;margin:0 auto;padding:16px 12px 60px}h2{margin:4px 0 12px;font-size:20px}
+main{max-width:none;margin:0 auto;padding:16px 12px 60px}h2{margin:4px 0 12px;font-size:20px}
 .card{background:var(--cd);border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
 .st{background:var(--cd);border:1px solid var(--ln);border-radius:12px;padding:10px 12px}.st span{display:block;color:var(--mu);font-size:12px}.st b{font-size:18px}
@@ -27,9 +27,9 @@ h1{font-size:22px;margin:4px 0 4px}#charts{display:grid;gap:12px;grid-template-c
 .lg span{margin-left:10px;font-size:13px}.hint{margin:-4px 0 10px}</style></head><body><main id="app">Đang tải dữ liệu...</main><script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let W=640,IW=0;const H=260,L=12,R=66,T=14,B=44;
+let W=640,IW=0,H=260;const L=12,R=66,T=14,B=44;
 let C=1,cols=0;try{cols=+localStorage.getItem('cols')||0}catch(e){}
-function fit(){const aw=$('#app').clientWidth-24,m=Math.max(1,Math.floor(aw/260)),want=cols||(innerWidth>=1000?4:1);C=Math.max(...[1,2,4].filter(c=>c<=m&&c<=want));const cw=(Math.min(aw,C==1?960:aw)-12*(C-1))/C;W=Math.max(220,Math.min(640,Math.floor(cw-30)));IW=W-L-R}
+function fit(){const aw=$('#app').clientWidth-24,m=Math.max(1,Math.floor(aw/260)),want=cols||(innerWidth>=1000?4:1);C=Math.max(...[1,2,4].filter(c=>c<=m&&c<=want));const cw=(Math.min(aw,C==1?1400:aw)-12*(C-1))/C;W=Math.max(220,Math.min(2000,Math.floor(cw-30)));IW=W-L-R;H=C==1?260:Math.max(240,Math.min(560,Math.floor((innerHeight-200)/(8/C))-115))}
 function layoutBtns(){const m=Math.max(1,Math.floor(($('#app').clientWidth-24)/260));return '<span class=mu style="margin:0 6px 0 14px">Bố cục:</span>'+[1,2,4].filter(c=>c<=m).map(c=>`<button class="${C==c?'on':''}" onclick="setC(${c})">${c}×${8/c}</button>`).join('')}
 function setC(c){cols=c;try{localStorage.setItem('cols',c)}catch(e){}render()}
 let ROWS=[],rng=365,endT=0,T0=0,T1=0,FIRST=0,LAST=0,drag=null,raf=0;const CH={};
@@ -70,7 +70,7 @@ c.S.forEach((s,i)=>{if(!last[i])return;const y=Math.min(H-B,Math.max(T,Y(last[i]
 g+=`<g id=hv_${c.id} style="display:none"><line y1=${T} y2=${H-B} stroke="var(--mu)" stroke-dasharray="3 3"/>${c.S.map(s=>`<circle r=4 fill="${s.c}" stroke="#fff" stroke-width=1.5 />`).join('')}</g>`;
 CH[c.id]={c,X,Y};
 return`<div class=card>${head}<div class=cv><svg data-c=${c.id} viewBox="0 0 ${W} ${H}" style="cursor:${rng?'grab':'default'}"><defs><clipPath id=cp_${c.id}><rect x=${L} y=${T} width=${IW} height=${H-T-B} /></clipPath></defs>${g}</svg><div class=tip id=tip_${c.id}></div></div></div>`}
-function renderCharts(){fit();win();const e=$('#charts');e.style.setProperty('--cols',C);e.style.maxWidth=C==1?'960px':'none';e.innerHTML=CHARTS.map(draw).join('')}
+function renderCharts(){fit();win();const e=$('#charts');e.style.setProperty('--cols',C);e.style.maxWidth=C==1?'1400px':'none';e.innerHTML=CHARTS.map(draw).join('')}
 function render(){fit();const last=ROWS[ROWS.length-1];$('#app').innerHTML='<h1>Sức mạnh thị trường</h1><div class=mu style="margin-bottom:12px">Dữ liệu đến '+fd(last.date,1)+'</div><div class="rg card">'+[['3 tháng',93],['6 tháng',186],['1 năm',365],['2 năm',730],['Tất cả',0]].map(([l,v])=>`<button class="${rng==v?'on':''}" onclick="setR(${v})">${l}</button>`).join('')+layoutBtns()+'</div>'+(rng?'<div class="mu hint">Giữ chuột trái và kéo sang phải để xem dữ liệu quá khứ.</div>':'')+'<div id=charts></div>';renderCharts()}
 function setR(v){rng=v;endT=LAST;render()}
 function hide(){document.querySelectorAll('[id^=hv_]').forEach(e=>e.style.display='none');document.querySelectorAll('.tip').forEach(e=>e.style.display='none')}
