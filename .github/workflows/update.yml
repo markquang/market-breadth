@@ -1,12 +1,12 @@
 name: Cap nhat suc manh thi truong
 on:
   schedule:
-- cron: "15 8 * * 1-5"   # 15:15 giờ Việt Nam
-- cron: "30 9 * * 1-5"   # 16:30 giờ Việt Nam
-  workflow_dispatch:          # nút chạy tay trong tab Actions
+    - cron: "15 8 * * 1-5"
+    - cron: "30 9 * * 1-5"
+  workflow_dispatch:
     inputs:
       dry:
-        description: "Chạy thử, chỉ in số, không ghi dữ liệu"
+        description: "Chay thu, chi in so, khong ghi du lieu"
         type: boolean
         default: false
 permissions:
