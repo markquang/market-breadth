@@ -31,7 +31,7 @@ def num(*v):
     return all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in v)
 
 
-def count(rows, exchanges):
+def count(rows, exchanges, near=NEAR):
     st = [r for r in rows if r["type"] == "stock" and "common" in (r["typespecs"] or []) and r["exchange"] in exchanges]
     out = dict(ma20=0, ma50=0, ma200=0, high=0, low=0)
     for r in st:
@@ -39,9 +39,9 @@ def count(rows, exchanges):
             if num(r["close"], r[f]) and r["close"] > r[f]:
                 out[k] += 1
         # Gần đỉnh 52 tuần: giá đóng cửa cách đỉnh 0-15%. Gần đáy 52 tuần: giá cao hơn đáy 0-15%.
-        if num(r["close"], r["price_52_week_high"]) and r["close"] >= r["price_52_week_high"] * (1 - NEAR) - 1e-9:
+        if num(r["close"], r["price_52_week_high"]) and r["close"] >= r["price_52_week_high"] * (1 - near) - 1e-9:
             out["high"] += 1
-        if num(r["close"], r["price_52_week_low"]) and r["close"] <= r["price_52_week_low"] * (1 + NEAR) + 1e-9:
+        if num(r["close"], r["price_52_week_low"]) and r["close"] <= r["price_52_week_low"] * (1 + near) + 1e-9:
             out["low"] += 1
     return st, out
 
@@ -60,6 +60,10 @@ def main():
     sig = [round(sum(r["close"] for r in st if num(r["close"])), 2), round(sum(r["volume"] for r in st if num(r["volume"])))]
     print(f"{today}: {len(st)} cổ phiếu thường lọc được (mẫu số dùng: {total}) ->", out)
     if dry:
+        print("Đối chiếu nhiều ngưỡng (để so với bộ lọc TradingView có sẵn 0-10% và 0-20%):")
+        for n in (0.10, 0.15, 0.20):
+            o = count(rows, cfg["exchanges"], n)[1]
+            print(f"  trong {int(n * 100)}%: gần đỉnh {o['high']}, gần đáy {o['low']}")
         print("Chế độ thử, không ghi file. So các số trên với bộ lọc TradingView của bạn."); return
     state = json.load(open(STATE)) if os.path.exists(STATE) else {}
     if state.get("sig") == sig and not force:
