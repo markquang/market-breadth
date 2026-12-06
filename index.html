@@ -71,14 +71,17 @@ function renderCharts(){fit();win();$('#charts').innerHTML=CHARTS.map(draw).join
 function render(){const last=ROWS[ROWS.length-1];$('#app').innerHTML='<h1>Sức mạnh thị trường</h1><div class=mu style="margin-bottom:12px">Dữ liệu đến '+fd(last.date,1)+'</div><div class="rg card">'+[['3 tháng',93],['6 tháng',186],['1 năm',365],['2 năm',730],['Tất cả',0]].map(([l,v])=>`<button class="${rng==v?'on':''}" onclick="setR(${v})">${l}</button>`).join('')+'</div>'+(rng?'<div class="mu hint">Giữ chuột trái và kéo sang phải để xem dữ liệu quá khứ.</div>':'')+'<div id=charts></div>';renderCharts()}
 function setR(v){rng=v;endT=LAST;render()}
 function hide(){document.querySelectorAll('[id^=hv_]').forEach(e=>e.style.display='none');document.querySelectorAll('.tip').forEach(e=>e.style.display='none')}
-document.addEventListener('pointermove',e=>{if(drag)return;const s=e.target.closest&&e.target.closest('svg[data-c]');if(!s){hide();return}
-const o=CH[s.dataset.c];if(!o)return;const r=s.getBoundingClientRect(),xv=(e.clientX-r.left)/r.width*W,t=T0+(xv-L)/IW*(T1-T0);let b=null,d=1e9;
+function showAt(o,t,tol){let b=null,d=1e9;
 o.c.pts.forEach(p=>{if(p.t<T0||p.t>T1||p.v.every(v=>v==null))return;const k=Math.abs(p.t-t);if(k<d){d=k;b=p}});
-if(!b||xv<L||xv>W-R){hide();return}
-const hv=document.getElementById('hv_'+o.c.id),x=o.X(b.t);hv.style.display='';const ln=hv.querySelector('line');ln.setAttribute('x1',x);ln.setAttribute('x2',x);
-hv.querySelectorAll('circle').forEach((ci,i)=>{if(b.v[i]==null){ci.style.display='none';return}ci.style.display='';ci.setAttribute('cx',x);ci.setAttribute('cy',o.Y(b.v[i]))});
-const tp=document.getElementById('tip_'+o.c.id);tp.innerHTML='<b>'+fd(b.r.date,1)+'</b>'+o.c.S.map((s,i)=>b.v[i]==null?'':`<div><span style="color:${s.c}">●</span> ${o.c.S.length>1?s.n+': ':''}<b>${(s.fmt||fp)(b.v[i])}</b> <span class=mu>${s.x(b.r)}</span></div>`).join('');
-tp.style.display='block';const px=x/W*r.width;tp.style.left=(px>r.width*.55?px-tp.offsetWidth-12:px+12)+'px'});
+const hv=document.getElementById('hv_'+o.c.id),tp=document.getElementById('tip_'+o.c.id),w=hv.ownerSVGElement.getBoundingClientRect().width;
+if(b&&d>tol)b=null;const x=o.X(b?b.t:t);hv.style.display='';const ln=hv.querySelector('line');ln.setAttribute('x1',x);ln.setAttribute('x2',x);
+hv.querySelectorAll('circle').forEach((ci,i)=>{if(!b||b.v[i]==null){ci.style.display='none';return}ci.style.display='';ci.setAttribute('cx',x);ci.setAttribute('cy',o.Y(b.v[i]))});
+tp.innerHTML='<b>'+fd(b?b.r.date:iso(Math.round(t)),1)+'</b>'+(b?o.c.S.map((s,i)=>b.v[i]==null?'':`<div><span style="color:${s.c}">●</span> ${o.c.S.length>1?s.n+': ':''}<b>${(s.fmt||fp)(b.v[i])}</b> <span class=mu>${s.x(b.r)}</span></div>`).join(''):'<div class=mu>Không có số liệu ngày này</div>');
+tp.style.display='block';const px=x/W*w;tp.style.left=(px>w*.55?px-tp.offsetWidth-12:px+12)+'px'}
+document.addEventListener('pointermove',e=>{if(drag)return;const s=e.target.closest&&e.target.closest('svg[data-c]');if(!s){hide();return}
+const o=CH[s.dataset.c];if(!o)return;const r=s.getBoundingClientRect(),xv=(e.clientX-r.left)/r.width*W,t=T0+(xv-L)/IW*(T1-T0);
+if(xv<L||xv>W-R){hide();return}
+Object.values(CH).forEach(q=>showAt(q,t,q===o?1e9:4))});
 document.addEventListener('pointerdown',e=>{if(!rng||e.button>0)return;const s=e.target.closest&&e.target.closest('svg[data-c]');if(!s)return;drag={x:e.clientX,end:endT,w:s.getBoundingClientRect().width};hide()});
 window.addEventListener('pointermove',e=>{if(!drag)return;endT=drag.end-((e.clientX-drag.x)/drag.w*W)/IW*rng;if(!raf)raf=requestAnimationFrame(()=>{raf=0;renderCharts()})});
 window.addEventListener('resize',()=>{if(ROWS.length&&!drag)renderCharts()});
