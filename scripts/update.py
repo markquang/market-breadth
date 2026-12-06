@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CSV, STATE, CFG = (os.path.join(ROOT, p) for p in ("data/breadth.csv", "data/state.json", "config.json"))
+NEAR = 0.15  # ngưỡng "gần đỉnh/gần đáy" = 15%
 FIELDS = ["date", "ma20", "ma50", "ma200", "high", "low", "total"]
 # Tên cột của bộ lọc TradingView. Nếu TradingView đổi tên, chỉ cần sửa ở đây.
 COLS = ["name", "exchange", "type", "typespecs", "close", "high", "low",
@@ -37,9 +38,10 @@ def count(rows, exchanges):
         for k, f in (("ma20", "SMA20"), ("ma50", "SMA50"), ("ma200", "SMA200")):
             if num(r["close"], r[f]) and r["close"] > r[f]:
                 out[k] += 1
-        if num(r["high"], r["price_52_week_high"]) and r["high"] >= r["price_52_week_high"] * (1 - 1e-9):
+        # Gần đỉnh 52 tuần: giá đóng cửa cách đỉnh 0-15%. Gần đáy 52 tuần: giá cao hơn đáy 0-15%.
+        if num(r["close"], r["price_52_week_high"]) and r["close"] >= r["price_52_week_high"] * (1 - NEAR) - 1e-9:
             out["high"] += 1
-        if num(r["low"], r["price_52_week_low"]) and r["low"] <= r["price_52_week_low"] * (1 + 1e-9):
+        if num(r["close"], r["price_52_week_low"]) and r["close"] <= r["price_52_week_low"] * (1 + NEAR) + 1e-9:
             out["low"] += 1
     return st, out
 
