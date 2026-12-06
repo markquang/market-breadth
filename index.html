@@ -21,26 +21,68 @@ label{display:block;font-size:12px;color:var(--mu)}.f{display:grid;grid-template
 img.th{height:54px;border-radius:6px;border:1px solid var(--ln)}.imgs{display:flex;gap:8px;flex-wrap:wrap}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 16px;border-radius:20px;opacity:0;transition:opacity .2s;z-index:20;pointer-events:none}
 
-h1{font-size:22px;margin:4px 0 4px}</style></head><body><main id="app">Đang tải dữ liệu...</main><script>
+h1{font-size:22px;margin:4px 0 4px}
+h1{font-size:22px;margin:4px 0 4px}.cv{position:relative}.cv svg{width:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.tip{position:absolute;top:8px;display:none;background:var(--cd);border:1px solid var(--ln);border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.18);pointer-events:none;white-space:nowrap;z-index:3}
+.lg span{margin-left:10px;font-size:13px}.hint{margin:-4px 0 10px}</style></head><body><main id="app">Đang tải dữ liệu...</main><script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CH={},W=640;let ROWS=[],rng=365;
-function chart(id,title,L,V,o={}){const n=V.length;if(!n)return`<div class=card><b>${title}</b><div class=mu>Chưa có dữ liệu (bắt đầu từ ngày script chạy đầu tiên)</div></div>`;
-const H=250,l=64,r=16,t=14,b=46,a=Math.min(0,...V),z=Math.max(0,...V),pd=(z-a)*.08||1,mn=a<0?a-pd:a,mx=z>0?z+pd:z,sp=mx-mn||1,iw=W-l-r,X=i=>l+(n==1?iw/2:(o.t?(o.t[i]-o.t[0])/((o.t[n-1]-o.t[0])||1):i/(n-1))*iw),Y=v=>t+(mx-v)/sp*(H-t-b),f=o.f||(v=>v.toFixed(1)+'%'),ft=o.ft||f,fd=s=>/^\d{4}-\d\d-\d\d$/.test(s)?s.slice(8)+'/'+s.slice(5,7)+'/'+s.slice(2,4):s,xl=o.xl||L;CH[id]={L,V,X,f,x:o.x};
-const raw=sp/5,mg=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(k=>k*mg).find(s=>s>=raw),tk=[];for(let v=Math.ceil(mn/st-1e-9)*st;v<=mx+1e-9;v+=st)tk.push(+v.toFixed(6));
-let g=tk.map(v=>`<line x1=${l} x2=${W-r} y1=${Y(v).toFixed(1)} y2=${Y(v).toFixed(1)} stroke="var(--ln)" ${v==0?'stroke-width=1.5 style="stroke:var(--mu)"':''}/><text x=${l-6} y=${(Y(v)+4).toFixed(1)} text-anchor=end font-size=11 fill="var(--mu)">${ft(v)}</text>`).join('');
-const p=V.map((v,i)=>[X(i),Y(v)]);let d='M'+p[0].map(k=>k.toFixed(1)).join(',');
-if(o.smooth&&n>2){for(let i=0;i<n-1;i++){const a0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;d+=`C${(p1[0]+(p2[0]-a0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-a0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}}else d+=p.slice(1).map(k=>'L'+k.map(q=>q.toFixed(1)).join(',')).join('');
-g+=`<path d="${d}" fill=none stroke="${o.c||'var(--ac)'}" stroke-width=2 />`;
-if(o.dots)g+=p.map(k=>`<circle cx=${k[0].toFixed(1)} cy=${k[1].toFixed(1)} r=3.5 fill="var(--ac)"/>`).join('')+(n<=25?p.map((k,i)=>`<text x=${k[0].toFixed(1)} y=${(k[1]-8).toFixed(1)} font-size=10 text-anchor=${i==n-1&&n>1?'end':i==0&&n>1?'start':'middle'} fill="var(--mu)">${V[i].toFixed(1)}</text>`).join(''):'');
-const m=Math.min(n,6);
-g+=[...new Set(Array.from({length:m},(_,k)=>m==1?0:Math.round(k*(n-1)/(m-1))))].map(i=>`<text x=${X(i).toFixed(1)} y=${H-b+16} text-anchor=${i==n-1&&n>1?'end':i==0&&n>1?'start':'middle'} font-size=11 fill="var(--mu)">${esc(fd(xl[i]))}</text>`).join('')+`<text transform="rotate(-90 12 ${(t+H-b)/2})" x=12 y=${(t+H-b)/2} text-anchor=middle font-size=12 fill="var(--tx)">${esc(o.yt||'Tỉ lệ (%)')}</text><text x=${(l+W-r)/2} y=${H-6} text-anchor=middle font-size=12 fill="var(--tx)">${esc(o.xt||'Thời gian (ngày giao dịch)')}</text>`;
-return`<div class=card><div class=row><b>${title}</b><span class=mu id=t${id}>Chạm / rê chuột vào đồ thị để xem</span></div><svg data-c=${id} viewBox="0 0 ${W} ${H}" style="width:100%;touch-action:pan-y">${g}</svg></div>`}
-function tipf(e){const s=e.target.closest&&e.target.closest('svg[data-c]');if(!s)return;const c=CH[s.dataset.c],r=s.getBoundingClientRect(),xv=(e.clientX-r.left)/r.width*W;let b=0,d=1e9;c.V.forEach((_,i)=>{const k=Math.abs(c.X(i)-xv);if(k<d){d=k;b=i}});$('#t'+s.dataset.c).textContent=c.L[b]+': '+c.f(c.V[b])+(c.x?' · '+c.x[b]:'')}
-document.addEventListener('pointermove',tipf);document.addEventListener('pointerdown',tipf);
-const SER=[['ma20','% cổ phiếu trên MA20','#1d4ed8'],['ma50','% cổ phiếu trên MA50','#7c3aed'],['ma200','% cổ phiếu trên MA200','#b45309'],['grp','% cổ phiếu nhóm Bluechip, Midcap, Smallcap trên MA200','#0e7490','grp_n'],['high','% cổ phiếu gần đỉnh 52 tuần (cách đỉnh 0–15%)','#0a8f5b'],['low','% cổ phiếu gần đáy 52 tuần (cao hơn đáy 0–15%)','#d4352f']];
+let W=640,IW=0;const H=260,L=12,R=66,T=14,B=44;
+function fit(){W=Math.max(300,Math.min(640,Math.floor($('#app').clientWidth-52)));IW=W-L-R}
+let ROWS=[],rng=365,endT=0,T0=0,T1=0,FIRST=0,LAST=0,drag=null,raf=0;const CH={};
+const fd=(s,y4)=>{const p=s.split('-');return p[2]+'/'+p[1]+'/'+(y4?p[0]:p[0].slice(2))};
+const fp=v=>v.toLocaleString('vi-VN',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+const fr=v=>v.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})+' lần';
+const iso=t=>new Date(t*864e5).toISOString().slice(0,10);
+const pct=(k,d)=>r=>r[k]!=null&&r[d]?r[k]/r[d]*100:null;
+const tx=(k,d)=>r=>r[k]+' / '+r[d]+' cổ phiếu';
+const CHARTS=[
+{id:'ma20',title:'% cổ phiếu trên MA20',z:40,S:[{n:'MA20',c:'#1d4ed8',f:pct('ma20','total'),x:tx('ma20','total')}]},
+{id:'ma50',title:'% cổ phiếu trên MA50',z:40,S:[{n:'MA50',c:'#7c3aed',f:pct('ma50','total'),x:tx('ma50','total')}]},
+{id:'ma200',title:'% cổ phiếu trên MA200',z:40,S:[{n:'MA200',c:'#b45309',f:pct('ma200','total'),x:tx('ma200','total')}]},
+{id:'grp',title:'% cổ phiếu nhóm Bluechip, Midcap, Smallcap trên MA200',z:40,S:[{n:'Nhóm',c:'#0e7490',f:pct('grp','grp_n'),x:tx('grp','grp_n')}]},
+{id:'high',title:'% cổ phiếu gần đỉnh 52 tuần (cách đỉnh 0–15%)',S:[{n:'Gần đỉnh',c:'#0a8f5b',f:pct('high','total'),x:tx('high','total')}]},
+{id:'low',title:'% cổ phiếu gần đáy 52 tuần (cao hơn đáy 0–15%)',S:[{n:'Gần đáy',c:'#d4352f',f:pct('low','total'),x:tx('low','total')}]},
+{id:'combo',title:'Tương quan: gần đỉnh và gần đáy 52 tuần',S:[{n:'Gần đỉnh',c:'#0a8f5b',f:pct('high','total'),x:tx('high','total')},{n:'Gần đáy',c:'#d4352f',f:pct('low','total'),x:tx('low','total')}]},
+{id:'ratio',title:'Tỉ lệ số mã gần đỉnh / số mã gần đáy 52 tuần',ref:1,S:[{n:'Gần đỉnh / gần đáy',c:'#7c3aed',fmt:fr,f:r=>r.high!=null&&r.low>0?r.high/r.low:null,x:r=>r.high+' mã gần đỉnh / '+r.low+' mã gần đáy'}]}];
 function parse(t){const L=t.trim().split(/\r?\n/),h=L[0].split(',');return L.slice(1).map(l=>{const c=l.split(','),o={};h.forEach((k,i)=>o[k]=k=='date'?c[i]:(c[i]===''||c[i]===undefined?null:+c[i]));return o})}
-function render(){const last=ROWS[ROWS.length-1],cut=rng?new Date(Date.parse(last.date)-rng*864e5).toISOString().slice(0,10):'';
-$('#app').innerHTML='<h1>Sức mạnh thị trường</h1><div class=mu style="margin-bottom:12px">Dữ liệu đến '+last.date+' · tổng '+last.total+' cổ phiếu thường</div><div class="rg card">'+[['3 tháng',93],['6 tháng',186],['1 năm',365],['2 năm',730],['Tất cả',0]].map(([l,v])=>`<button class="${rng==v?'on':''}" onclick="rng=${v};render()">${l}</button>`).join('')+'</div>'+SER.map(([k,t,c,d])=>{d=d||'total';const R=ROWS.filter(r=>r[k]!=null&&r[d]&&r.date>=cut);return chart(k,t,R.map(r=>r.date),R.map(r=>r[k]/r[d]*100),{c,t:R.map(r=>Date.parse(r.date)/864e5),yt:d=='total'?'Tỉ lệ so với toàn thị trường (%)':'Tỉ lệ so với số mã của nhóm (%)',x:R.map(r=>r[k]+' / '+r[d]+' cổ phiếu')})}).join('')}
-fetch('data/breadth.csv?'+Date.now()).then(r=>r.text()).then(t=>{ROWS=parse(t).sort((a,b)=>a.date<b.date?-1:1);render()}).catch(()=>{$('#app').textContent='Không tải được dữ liệu'});
+function win(){if(!rng){T0=FIRST;T1=LAST;return}endT=Math.min(LAST,Math.max(FIRST+rng,endT));T1=endT;T0=endT-rng}
+function draw(c){const inW=c.pts.filter(p=>p.t>=T0&&p.t<=T1),vals=[];inW.forEach(p=>p.v.forEach(v=>v!=null&&vals.push(v)));
+const last=c.S.map((s,i)=>{for(let k=c.pts.length-1;k>=0;k--)if(c.pts[k].v[i]!=null)return{v:c.pts[k].v[i],r:c.pts[k].r};return null});
+const lg=c.S.length>1?'<span class=lg>'+c.S.map(s=>`<span style="color:${s.c}">● ${s.n}</span>`).join('')+'</span>':(last[0]?`<span class=mu>Mới nhất ${fd(last[0].r.date,1)}: <b style="color:${c.S[0].c}">${(c.S[0].fmt||fp)(last[0].v)}</b></span>`:'');
+const head=`<div class=row><b>${c.title}</b>${lg}</div>`;
+if(!vals.length){delete CH[c.id];return`<div class=card>${head}<div class=mu style="padding:30px 0">Chưa có dữ liệu trong khoảng thời gian này</div></div>`}
+let mx=Math.max(...vals,c.z?c.z+5:0,c.ref?c.ref*1.5:0)*1.08||1;const sp=T1-T0||1,X=t=>L+(t-T0)/sp*IW,Y=v=>T+(mx-v)/mx*(H-T-B);
+const raw=mx/5,mg=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(k=>k*mg).find(s=>s>=raw);let g='';
+if(c.z)g+=`<rect x=${L} y=${T} width=${IW} height=${(Y(c.z)-T).toFixed(1)} fill="rgba(10,143,91,.11)"/><rect x=${L} y=${Y(c.z).toFixed(1)} width=${IW} height=${(H-B-Y(c.z)).toFixed(1)} fill="rgba(212,53,47,.11)"/>`;
+const ty=last.filter(Boolean).map(l=>Y(l.v));for(let v=0;v<=mx;v+=st){if(c.z&&Math.abs(v-c.z)<st/2||c.ref&&Math.abs(v-c.ref)<st/2||ty.some(y=>Math.abs(y-Y(v))<10))continue;g+=`<line x1=${L} x2=${W-R} y1=${Y(v).toFixed(1)} y2=${Y(v).toFixed(1)} stroke="var(--ln)"/><text x=${W-R+6} y=${(Y(v)+4).toFixed(1)} font-size=11 fill="var(--mu)">${c.ref?(+v.toFixed(2)).toLocaleString('vi-VN'):(+v.toFixed(2)).toLocaleString('vi-VN')+'%'}</text>`}
+const ln=(v,lab)=>`<line x1=${L} x2=${W-R} y1=${Y(v).toFixed(1)} y2=${Y(v).toFixed(1)} stroke="var(--mu)" stroke-width=1.2 /><text x=${W-R+6} y=${(Y(v)+4).toFixed(1)} font-size=11 font-weight=700 fill="var(--tx)">${lab}</text>`;
+if(c.z)g+=ln(c.z,c.z+'%');if(c.ref)g+=ln(c.ref,c.ref);
+g+=`<line x1=${L} x2=${W-R} y1=${H-B} y2=${H-B} stroke="var(--mu)"/>`;
+const N=W<500?2:5;for(let k=0;k<=N;k++){const t=T0+sp*k/N;g+=`<text x=${(L+IW*k/N).toFixed(1)} y=${H-B+16} text-anchor=${k==0?'start':k==N?'end':'middle'} font-size=11 fill="var(--mu)">${fd(iso(t))}</text>`}
+g+=`<text x=${L+IW/2} y=${H-5} text-anchor=middle font-size=12 fill="var(--tx)">Thời gian</text>`;
+let lines='';c.S.forEach((s,i)=>{const P=c.pts.filter(p=>p.v[i]!=null&&p.t>=T0-90&&p.t<=T1+90);if(P.length)lines+=`<path d="M${P.map(p=>X(p.t).toFixed(1)+','+Y(p.v[i]).toFixed(1)).join('L')}" fill=none stroke="${s.c}" stroke-width=2 />`});
+g+=`<g clip-path="url(#cp_${c.id})">${lines}</g>`;
+c.S.forEach((s,i)=>{if(!last[i])return;const y=Math.min(H-B,Math.max(T,Y(last[i].v)));g+=`<line x1=${L} x2=${W-R} y1=${y.toFixed(1)} y2=${y.toFixed(1)} stroke="${s.c}" stroke-dasharray="4 3"/><rect x=${W-R+2} y=${(y-8).toFixed(1)} width=60 height=16 rx=3 fill="${s.c}"/><text x=${W-R+32} y=${(y+4).toFixed(1)} text-anchor=middle font-size=11 font-weight=700 fill="#fff">${c.ref?(+last[i].v.toFixed(2)).toLocaleString('vi-VN'):fp(last[i].v)}</text>`});
+g+=`<g id=hv_${c.id} style="display:none"><line y1=${T} y2=${H-B} stroke="var(--mu)" stroke-dasharray="3 3"/>${c.S.map(s=>`<circle r=4 fill="${s.c}" stroke="#fff" stroke-width=1.5 />`).join('')}</g>`;
+CH[c.id]={c,X,Y};
+return`<div class=card>${head}<div class=cv><svg data-c=${c.id} viewBox="0 0 ${W} ${H}" style="cursor:${rng?'grab':'default'}"><defs><clipPath id=cp_${c.id}><rect x=${L} y=${T} width=${IW} height=${H-T-B} /></clipPath></defs>${g}</svg><div class=tip id=tip_${c.id}></div></div></div>`}
+function renderCharts(){fit();win();$('#charts').innerHTML=CHARTS.map(draw).join('')}
+function render(){const last=ROWS[ROWS.length-1];$('#app').innerHTML='<h1>Sức mạnh thị trường</h1><div class=mu style="margin-bottom:12px">Dữ liệu đến '+fd(last.date,1)+'</div><div class="rg card">'+[['3 tháng',93],['6 tháng',186],['1 năm',365],['2 năm',730],['Tất cả',0]].map(([l,v])=>`<button class="${rng==v?'on':''}" onclick="setR(${v})">${l}</button>`).join('')+'</div>'+(rng?'<div class="mu hint">Giữ chuột trái và kéo sang phải để xem dữ liệu quá khứ.</div>':'')+'<div id=charts></div>';renderCharts()}
+function setR(v){rng=v;endT=LAST;render()}
+function hide(){document.querySelectorAll('[id^=hv_]').forEach(e=>e.style.display='none');document.querySelectorAll('.tip').forEach(e=>e.style.display='none')}
+document.addEventListener('pointermove',e=>{if(drag)return;const s=e.target.closest&&e.target.closest('svg[data-c]');if(!s){hide();return}
+const o=CH[s.dataset.c];if(!o)return;const r=s.getBoundingClientRect(),xv=(e.clientX-r.left)/r.width*W,t=T0+(xv-L)/IW*(T1-T0);let b=null,d=1e9;
+o.c.pts.forEach(p=>{if(p.t<T0||p.t>T1||p.v.every(v=>v==null))return;const k=Math.abs(p.t-t);if(k<d){d=k;b=p}});
+if(!b||xv<L||xv>W-R){hide();return}
+const hv=document.getElementById('hv_'+o.c.id),x=o.X(b.t);hv.style.display='';const ln=hv.querySelector('line');ln.setAttribute('x1',x);ln.setAttribute('x2',x);
+hv.querySelectorAll('circle').forEach((ci,i)=>{if(b.v[i]==null){ci.style.display='none';return}ci.style.display='';ci.setAttribute('cx',x);ci.setAttribute('cy',o.Y(b.v[i]))});
+const tp=document.getElementById('tip_'+o.c.id);tp.innerHTML='<b>'+fd(b.r.date,1)+'</b>'+o.c.S.map((s,i)=>b.v[i]==null?'':`<div><span style="color:${s.c}">●</span> ${o.c.S.length>1?s.n+': ':''}<b>${(s.fmt||fp)(b.v[i])}</b> <span class=mu>${s.x(b.r)}</span></div>`).join('');
+tp.style.display='block';const px=x/W*r.width;tp.style.left=(px>r.width*.55?px-tp.offsetWidth-12:px+12)+'px'});
+document.addEventListener('pointerdown',e=>{if(!rng||e.button>0)return;const s=e.target.closest&&e.target.closest('svg[data-c]');if(!s)return;drag={x:e.clientX,end:endT,w:s.getBoundingClientRect().width};hide()});
+window.addEventListener('pointermove',e=>{if(!drag)return;endT=drag.end-((e.clientX-drag.x)/drag.w*W)/IW*rng;if(!raf)raf=requestAnimationFrame(()=>{raf=0;renderCharts()})});
+window.addEventListener('resize',()=>{if(ROWS.length&&!drag)renderCharts()});
+['pointerup','pointercancel'].forEach(n=>window.addEventListener(n,()=>{drag=null}));
+fetch('data/breadth.csv?'+Date.now()).then(r=>r.text()).then(t=>{ROWS=parse(t).sort((a,b)=>a.date<b.date?-1:1);ROWS.forEach(r=>r.t=Date.parse(r.date)/864e5);FIRST=ROWS[0].t;LAST=ROWS[ROWS.length-1].t;endT=LAST;
+CHARTS.forEach(c=>c.pts=ROWS.map(r=>({t:r.t,r,v:c.S.map(s=>s.f(r))})).filter(p=>p.v.some(v=>v!=null)));render()}).catch(e=>{$('#app').textContent='Không tải được dữ liệu'});
 </script></body></html>
