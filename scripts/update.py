@@ -8,7 +8,7 @@ import csv, json, os, sys, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CSV, STATE, CFG = (os.path.join(ROOT, p) for p in ("data/breadth.csv", "data/state.json", "config.json"))
+CSV, STATE, CFG, PRICES = (os.path.join(ROOT, p) for p in ("data/breadth.csv", "data/state.json", "config.json", "data/prices.json"))
 NEAR = 0.15  # ngưỡng "gần đỉnh/gần đáy" = 15%
 # grp, grp_n: nhóm Bluechip+Midcap+Smallcap trên MA200 (đang nạp từ file, chưa tự động)
 FIELDS = ["date", "ma20", "ma50", "ma200", "high", "low", "total", "grp", "grp_n"]
@@ -50,6 +50,16 @@ def count(rows, exchanges, near=NEAR):
     return st, out
 
 
+def prices_of(st):
+    """Giá đóng cửa của từng cổ phiếu thường (đơn vị đồng, như TradingView), để nhật ký trading tự điền giá hiện tại."""
+    out = {}
+    for r in st:
+        if r["name"] and num(r["close"]) and r["close"] > 0:
+            c = r["close"]
+            out[str(r["name"]).upper()] = int(c) if float(c).is_integer() else round(c, 2)
+    return out
+
+
 def main():
     dry, force = "--dry" in sys.argv, "--force" in sys.argv
     cfg = json.load(open(CFG))
@@ -68,6 +78,8 @@ def main():
         for n in (0.10, 0.15, 0.20):
             o = count(rows, cfg["exchanges"], n)[1]
             print(f"  trong {int(n * 100)}%: gần đỉnh {o['high']}, gần đáy {o['low']}")
+        pr = prices_of(st)
+        print(f"Giá đóng cửa ({len(pr)} mã), mẫu để so với TradingView:", {k: pr.get(k) for k in ("VCB", "HPG", "FPT", "VIC", "SSI")})
         print("Chế độ thử, không ghi file. So các số trên với bộ lọc TradingView của bạn."); return
     state = json.load(open(STATE)) if os.path.exists(STATE) else {}
     if state.get("sig") == sig and not force:
@@ -80,8 +92,11 @@ def main():
         w = csv.DictWriter(f, FIELDS, lineterminator="\n"); w.writeheader()
         for d in sorted(data):
             w.writerow({k: data[d].get(k, "") for k in FIELDS})
+    pr = prices_of(st)
+    with open(PRICES, "w", encoding="utf-8") as f:
+        json.dump({"date": today.isoformat(), "prices": dict(sorted(pr.items()))}, f, separators=(",", ":"))
     json.dump({"sig": sig, "date": today.isoformat()}, open(STATE, "w"))
-    print("Đã ghi", CSV)
+    print("Đã ghi", CSV, "và", PRICES)
 
 
 if __name__ == "__main__":
