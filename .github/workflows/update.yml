@@ -2,6 +2,8 @@ name: Cap nhat suc manh thi truong
 on:
   schedule:
     - cron: "20 8 * * 1-5"   # 15:20 giờ Việt Nam - lần chạy chính, thứ Hai đến thứ Sáu
+    - cron: "37 8 * * 1-5"
+    - cron: "7 9 * * 1-5" 
     - cron: "30 9 * * 1-5"   # 16:30 giờ Việt Nam - chạy lại dự phòng (ghi đè đúng ngày đó, không bị trùng dòng)
   workflow_dispatch:          # nút chạy tay trong tab Actions
     inputs:
