@@ -54,13 +54,34 @@ input[type=date]{color-scheme:dark}
 #toast{background:rgba(18,14,44,.97);color:var(--tx);border:1px solid rgba(183,156,255,.35)}
 img.th{border-color:rgba(183,156,255,.3)}
 input[type=file]::file-selector-button{background:rgba(183,156,255,.16);color:var(--ac);border:1px solid rgba(183,156,255,.4);border-radius:8px;padding:6px 12px;margin-right:10px;font:inherit;font-size:13px;cursor:pointer}
+/* ===== Tab Lọc cổ phiếu ===== */
+.scgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}.scgrid .card{margin:0;min-width:0}
+@media(min-width:1600px){.scgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.scbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.scbar .sa{padding:7px 13px;font-size:18px;line-height:1}.scbar .dbtn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;color:var(--tx);font-family:var(--mono);font-size:14px}
+.b.g:disabled{opacity:.35;cursor:default}.b.g:disabled:hover{color:var(--mu);border-color:var(--ln)}
+.calw{position:relative;display:inline-block}
+.cal{position:absolute;top:calc(100% + 8px);left:0;z-index:40;width:296px;padding:14px;background:#0d0a20;border:1px solid rgba(190,170,255,.28);border-radius:16px;box-shadow:0 22px 60px rgba(0,0,0,.7)}
+.cal .ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.cal .ch b{font-size:14px;text-transform:none;letter-spacing:0}
+.cal .cn{width:30px;height:30px;border-radius:50%;border:0;background:none;color:var(--tx);font-size:20px;line-height:1;cursor:pointer}.cal .cn:hover:not(:disabled){background:rgba(183,156,255,.15)}.cal .cn:disabled{opacity:.3;cursor:default}
+.cal .cg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.cal .cw{font-size:11px;color:var(--mu);padding:5px 0;font-weight:600}
+.cal .cd{height:36px;border-radius:50%;border:0;background:none;color:rgba(154,147,196,.4);font:inherit;font-size:13px;font-family:var(--mono);cursor:default}
+.cal .cd.has{color:var(--tx);font-weight:700;cursor:pointer}.cal .cd.has:hover{background:rgba(183,156,255,.18)}
+.cal .cd.td{box-shadow:inset 0 0 0 1px rgba(183,156,255,.55)}.cal .cd.sel{background:linear-gradient(135deg,#c9b6ff,#9a82ff);color:#150f33}
+.cal .cf{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:8px}.cal .tdy{background:none;border:0;color:var(--ac);font:inherit;font-size:14px;cursor:pointer;padding:4px 2px}.cal .tdy:hover{text-decoration:underline}.cal .cf .mu{font-size:11px}
+.sch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:6px 14px 10px}.sch b{font-size:13.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:700}.sch .mu{margin-top:3px;font-size:12px}
+.sch .cnt{font-family:var(--mono);font-size:13px;color:var(--ac);white-space:nowrap}
+.scgrid th.sb{cursor:pointer;user-select:none}.scgrid th.sb:hover{color:var(--tx)}.scgrid th.sb.on{color:var(--ac)}
+.scgrid tbody tr:hover{background:rgba(183,156,255,.07)}.scgrid tbody tr:hover td:first-child{background:#12102a}
+.scgrid td.sct{text-align:left;font-family:Roboto,system-ui,sans-serif;font-size:13px}
+@media(max-width:600px){.cal{width:min(296px,calc(100vw - 56px))}}
 </style><script src=config.js></script></head><body><nav id="nav"></nav><main id="app"></main><div id="toast"></div><script>
 const $=s=>document.querySelector(s),sum=(a,f)=>a.reduce((x,y)=>x+f(y),0),N=x=>+String(x).replace(/[^\d.\-]/g,'')||0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fd2=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?s.slice(8)+'/'+s.slice(5,7)+'/'+s.slice(0,4):(s||'');
 const fm=x=>Math.round(x).toLocaleString('vi-VN'),pc=x=>(x>=0?'+':'')+x.toFixed(2)+'%',cl=x=>x>=0?'up':'dn',uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const S={trades:[],cash:[],set:{fb:0.15,fs:0.25,cap0:0}};let pasted=null,EDIT=null;let view='dash',cur=null,rng=0;
-const TABS=[['dash','Tổng quan'],['list','Danh sách lệnh'],['add','Thêm lệnh'],['cash','Nạp / rút tiền'],['mkt','Sức mạnh thị trường'],['set','Cài đặt']];
+const TABS=[['dash','Tổng quan'],['list','Danh sách lệnh'],['add','Thêm lệnh'],['cash','Nạp / rút tiền'],['mkt','Sức mạnh thị trường'],['scr','Lọc cổ phiếu'],['set','Cài đặt']];
 function toast(m){const e=$('#toast');e.textContent=m;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,3200)}
 const CFG=window.TJ||{},SK='tj_session';let SES=null,RF=null,READY=false,PEND=0,SYNC='',PENDR=null;const IMG={},Q={};let PRICES={date:'',prices:{}};
 try{SES=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}
@@ -124,7 +145,7 @@ return`<div class=row><h2>${esc(t.sym)} <span class=mu>${c.closed?'Đã đóng':
 <div class=card id=fcard>${ed?`<b>Sửa dòng ngày ${ed.date} (${ed.t=='B'?'Mua':'Bán'})</b>${ff(ed.t,ed)}<button class=b onclick="saveFill('${t.id}',${EDIT.i})">Lưu thay đổi</button> <button class="b g" onclick="EDIT=null;pasted=null;render()">Hủy</button>`:`<b>Thêm lần mua / bán</b>${ff(c.bq-c.sq>0?'S':'B')}<button class=b onclick="addFill('${t.id}')">Thêm</button> <button class="b g" onclick="del2(this,()=>delT('${t.id}'))">Xóa lệnh</button>`}</div>`};
 V.cash=()=>`<h2>Nạp / rút tiền</h2>${impBanner()}${costCard()}<div class=card><div class=f><div><label>Ngày</label><input type=date id=cd value="${today()}"></div><div><label>Loại</label><select id=ct><option value=D>Nạp<option value=W>Rút<option value=C>Chi phí (lãi margin, phí ứng...)</select></div><div><label>Số tiền (đ)</label><input id=ca inputmode=numeric></div><div class=w2><label>Ghi chú</label><input id=cn></div></div><button class=b onclick="addCash()">Lưu</button></div><div class="card tw"><table><tr><th>Ngày<th>Loại<th>Số tiền<th>Ghi chú<th></tr>`+[...S.cash].sort((a,b)=>a.d<b.d?1:-1).map(c=>`<tr><td>${c.d}<td class="${c.t=='D'?'up':'dn'}">${c.t=='D'?'Nạp':c.t=='W'?'Rút':'Chi phí'}<td>${fm(c.a)}<td>${esc(c.n)}<td><button class="b g" onclick="del2(this,()=>{S.cash=S.cash.filter(x=>x.id!='${c.id}');save('cash');render()})">Xóa</button></tr>`).join('')+`</table></div>`;
 V.set=()=>`<h2>Cài đặt</h2><div class=card><div class=f><div><label>Phí mua (%)</label><input value="${S.set.fb}" onchange="setS('fb',this.value)"></div><div><label>Phí bán (%, gồm thuế nếu có)</label><input value="${S.set.fs}" onchange="setS('fs',this.value)"></div><div><label>Vốn ban đầu (đ)</label><input value="${S.set.cap0}" onchange="setS('cap0',this.value)"></div></div><p class=mu>Phí mua = phí mua % × (số cổ phiếu × giá mua). Phí bán = phí bán % × (số cổ phiếu × giá bán). Web tự điền khi thêm lần mua/bán, bạn vẫn sửa được từng lần. Tổng phí của một lệnh hiện ra khi lệnh đã bán hết.</p></div>`;
-V.mkt=()=>'<div id=mb></div>';
+V.mkt=()=>'<div id=mb></div>';V.scr=()=>'<div id=sc></div>';
 const th=f=>f?(f.img?`<a href="#" onclick="showImg('${esc(f.img)}');event.stopPropagation();return false">Xem ảnh</a>`:'')+(f.link?` <a href="${esc(f.link)}" target=_blank onclick="event.stopPropagation()">Link TV ↗</a>`:''):'';
 document.addEventListener('paste',e=>{const p=document.getElementById('pst');if(!p)return;const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it){pasted=it.getAsFile();p.textContent=' Đã dán ảnh ✓';e.preventDefault();return}const t=(e.clipboardData?.getData('text')||'').trim();if(/^https:\/\/(www\.)?tradingview\.com\/x\//.test(t)&&document.activeElement.id!='fl'){document.getElementById('fl').value=t;p.textContent=' Đã dán link ✓';e.preventDefault()}});
 function shrink(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{let s=Math.min(1,1100/im.width),d;for(let q=.75;;q-=.1){const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',q);if(d.length<230000)break;if(q<=.4){s*=.75;q=.75}if(s<.2)break}ok(d)};im.onerror=no;im.src=fr.result};fr.onerror=no;fr.readAsDataURL(file)})}
@@ -239,6 +260,55 @@ try{const r=await fetch(BASE+'breadth.csv?t='+Date.now(),{cache:'no-store'});if(
 if(!el())return;if(!ok&&!ROWS.length){el().innerHTML='<h2>Sức mạnh thị trường</h2><div class=card><b>Không tải được dữ liệu thị trường.</b><p class=mu>Kiểm tra repo có file data/breadth.csv rồi thử lại.</p><button class="b g" onclick="MB.mount()">Thử lại</button></div>';return}render()}
 return{mount,setR,setC}})();
 
+/* ===== Lọc cổ phiếu: gần đỉnh 52 tuần / 3 tháng, mỗi phiên một file trong data/screener ===== */
+const SC=(()=>{
+const SB=window.SC_BASE||'../data/screener/',el=()=>document.getElementById('sc');
+const x2=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SECT={'commercial services':'Dịch vụ thương mại','communications':'Truyền thông','consumer durables':'Hàng tiêu dùng lâu bền','consumer non-durables':'Hàng tiêu dùng không lâu bền','consumer services':'Dịch vụ tiêu dùng','distribution services':'Dịch vụ phân phối','electronic technology':'Công nghệ điện tử','energy minerals':'Khoáng sản năng lượng','finance':'Tài chính','health services':'Dịch vụ y tế','health technology':'Công nghệ y tế','industrial services':'Dịch vụ công nghiệp','miscellaneous':'Khác','non-energy minerals':'Khoáng sản phi năng lượng','process industries':'Công nghiệp chế biến','producer manufacturing':'Chế tạo sản xuất','retail trade':'Bán lẻ','technology services':'Dịch vụ công nghệ','transportation':'Vận tải','utilities':'Tiện ích'};
+const secVi=s=>s?(SECT[String(s).toLowerCase()]||s):'–';
+const COLS=[['s','Mã',1],['p','Giá'],['c','% ngày'],['v','KL'],['m1','Perf 1T'],['m3','Perf 3T'],['m6','Perf 6T'],['y','Perf 52T'],['sec','Nhóm ngành',1]];
+const WD=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'],wd=iso=>WD[new Date(iso+'T12:00:00').getDay()];
+const nf=(v,d)=>v.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fpc=v=>v==null?'–':(v>0?'+':'')+nf(v,2)+'%',fpr=v=>v==null?'–':nf(v,v%1?2:0),fvol=v=>v==null?'–':v>=1e6?nf(v/1e6,2)+'M':v>=1e3?nf(v/1e3,2)+'K':nf(v,0),cls=v=>v==null||v==0?'':v>0?'up':'dn',kl=v=>v>=1e3&&v%1e3==0?nf(v/1e3,0)+'K':fvol(v);
+const ci='<svg width=16 height=16 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round aria-hidden=true><rect x=3 y=5 width=18 height=16 rx=3 /><path d="M3 10h18M8 3v4M16 3v4" /></svg>';
+let DATES=[],cur='',DATA={},LOADED=false,ERR='',calOpen=false,cm='';
+const SORT={h52:{k:'m1',d:-1},h3m:{k:'m1',d:-1}};
+function sorted(key,rows){const o=SORT[key],k=o.k,txt=k=='s'||k=='sec',val=r=>k=='sec'?(r.sec?secVi(r.sec):null):r[k];return[...rows].sort((a,b)=>{const A=val(a),B=val(b);if(A==null&&B==null)return 0;if(A==null)return 1;if(B==null)return-1;return(txt?String(A).localeCompare(String(B),'vi'):A-B)*o.d})}
+function tbl(key,ttl,sub,rows){const o=SORT[key],R=sorted(key,rows||[]);
+return`<div class="card tw"><div class=sch><div><b>${ttl}</b><div class=mu>${sub}</div></div><span class=cnt>${R.length} mã</span></div>`+(R.length?`<table><thead><tr>${COLS.map(([k,l,t])=>`<th class="sb${o.k==k?' on':''}"${t&&k!='s'?' style="text-align:left"':''} onclick="SC.sort('${key}','${k}')">${l}${o.k==k?(o.d<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr><td><b>${x2(r.s)}</b></td><td>${fpr(r.p)}</td><td class="${cls(r.c)}">${fpc(r.c)}</td><td>${fvol(r.v)}</td>${['m1','m3','m6','y'].map(k=>`<td class="${cls(r[k])}">${fpc(r[k])}</td>`).join('')}<td class=sct>${x2(secVi(r.sec))}</td></tr>`).join('')}</tbody></table>`:`<p class=mu style="padding:4px 14px 14px;margin:0">Không có mã nào thỏa bộ lọc ngày này.</p>`)+`</div>`}
+function calHtml(){const[y,m]=cm.split('-').map(Number),off=(new Date(y,m-1,1).getDay()+6)%7,dim=new Date(y,m,0).getDate(),pdim=new Date(y,m-1,0).getDate(),set=new Set(DATES),td=today();
+const lo=DATES[0].slice(0,7),hi=[DATES[DATES.length-1],td].sort().pop().slice(0,7);let c='';
+for(let i=0;i<42;i++){const n=i-off+1;let day=n,mo=m,yy=y,out=false;if(n<1){day=pdim+n;mo=m-1;out=true}else if(n>dim){day=n-dim;mo=m+1;out=true}
+if(mo<1){mo=12;yy=y-1}if(mo>12){mo=1;yy=y+1}
+const iso=yy+'-'+String(mo).padStart(2,'0')+'-'+String(day).padStart(2,'0'),has=set.has(iso);
+c+=`<button class="cd${out?' o':''}${has?' has':''}${iso==cur?' sel':''}${iso==td?' td':''}"${has?` onclick="SC.pick('${iso}')"`:' disabled'}>${day}</button>`}
+return`<div class=cal role=dialog aria-label="Chọn ngày"><div class=ch><button class=cn ${cm>lo?'':'disabled'} onclick="SC.mon(-1)" aria-label="Tháng trước">‹</button><b>tháng ${m} năm ${y}</b><button class=cn ${cm<hi?'':'disabled'} onclick="SC.mon(1)" aria-label="Tháng sau">›</button></div><div class=cg>${['T2','T3','T4','T5','T6','T7','CN'].map(w=>`<span class=cw>${w}</span>`).join('')}${c}</div><div class=cf><button class=tdy onclick="SC.today()">Hôm nay</button><span class=mu>Ngày in đậm: có dữ liệu</span></div></div>`}
+function bar(){const i=DATES.indexOf(cur);
+return`<div class="card scbar"><button class="b g sa" ${i>0?'':'disabled'} onclick="SC.step(-1)" aria-label="Phiên trước">‹</button><div class=calw><button class="b g dbtn" onclick="SC.cal(event)">${ci}<span>${fd2(cur)}</span><span class=mu>▾</span></button>${calOpen?calHtml():''}</div><button class="b g sa" ${i>=0&&i<DATES.length-1?'':'disabled'} onclick="SC.step(1)" aria-label="Phiên sau">›</button><span class=mu>${wd(cur)} · chốt phiên · đã lưu ${DATES.length} phiên</span></div>`}
+function draw(){const e=el();if(!e)return;let h='<h2>Lọc cổ phiếu</h2>';
+if(!LOADED){e.innerHTML=h+'<div class=mu>Đang tải dữ liệu...</div>';return}
+if(!DATES.length){e.innerHTML=h+`<div class=card><b>${ERR?x2(ERR):'Chưa có dữ liệu lọc.'}</b>${ERR?'':'<p class=mu>Dữ liệu sẽ có sau lần chạy tự động đầu tiên của GitHub. Bạn cũng có thể chạy tay một lần trong tab Actions của repo.</p>'}<button class="b g" onclick="SC.mount()">Thử lại</button></div>`;return}
+const d=DATA[cur];h+=bar();
+if(!d){h+=ERR?`<div class=card><b>${x2(ERR)}</b><p class=mu>Kiểm tra mạng rồi thử lại.</p><button class="b g" onclick="SC.pick('${cur}',1)">Thử lại</button></div>`:'<div class=mu>Đang tải dữ liệu...</div>'}
+else{const nr=d.near??5,vm=d.vol??50000;h+=`<div class=scgrid>${tbl('h52','Gần đỉnh 52 tuần',`Đỉnh 52 tuần cao hơn giá 0–${nr}% · KL &gt; ${kl(vm)}`,d.h52)}${tbl('h3m','Gần đỉnh 3 tháng',`Đỉnh 3 tháng cao hơn giá 0–${nr}% · KL &gt; ${kl(vm)}`,d.h3m)}</div><p class=mu>Perf là mức tăng giảm giá: 1T = 1 tháng, 3T = 3 tháng, 6T = 6 tháng, 52T = 52 tuần. Bấm tiêu đề cột để sắp xếp. Dữ liệu từ TradingView, chốt cuối phiên.</p>`}
+e.innerHTML=h}
+async function load(d){if(DATA[d]){draw();return}
+try{const r=await fetch(SB+d+'.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(!j||!Array.isArray(j.h52)||!Array.isArray(j.h3m))throw 0;DATA[d]=j;ERR=''}catch(e){ERR='Không tải được dữ liệu ngày '+fd2(d)+'.'}
+if(d==cur)draw()}
+async function mount(){DATA={};if(!LOADED)draw();
+try{const r=await fetch(SB+'index.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();DATES=(j.dates||[]).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)).sort();ERR=''}else{DATES=[];ERR=r.status==404?'':'Không tải được danh sách ngày (mã '+r.status+').'}}catch(e){DATES=[];ERR='Không tải được dữ liệu lọc. Kiểm tra mạng rồi thử lại.'}
+LOADED=true;if(!cur||!DATES.includes(cur))cur=DATES.length?DATES[DATES.length-1]:'';if(!calOpen)cm=(cur||today()).slice(0,7);
+draw();if(cur)await load(cur)}
+function pick(d,retry){if(retry)delete DATA[d];cur=d;calOpen=false;ERR='';cm=d.slice(0,7);draw();load(d)}
+function step(n){const i=DATES.indexOf(cur)+n;if(i>=0&&i<DATES.length)pick(DATES[i])}
+function cal(e){if(e)e.stopPropagation();calOpen=!calOpen;if(calOpen)cm=cur.slice(0,7);draw()}
+function mon(n){let[y,m]=cm.split('-').map(Number);m+=n;if(m<1){m=12;y--}if(m>12){m=1;y++}cm=y+'-'+String(m).padStart(2,'0');draw()}
+function tdy(){const t=today();if(DATES.includes(t))pick(t);else{toast('Hôm nay chưa có dữ liệu, chuyển tới phiên mới nhất');pick(DATES[DATES.length-1])}}
+function sort(key,k){const o=SORT[key];if(o.k==k)o.d=-o.d;else{o.k=k;o.d=(k=='s'||k=='sec')?1:-1}draw()}
+document.addEventListener('click',e=>{if(calOpen&&!e.target.closest('.calw')){calOpen=false;draw()}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&calOpen){calOpen=false;draw()}});
+return{mount,pick,step,cal,mon,today:tdy,sort}})();
+
 /* hành động */
 function editF(tid,i){EDIT={tid,i};pasted=null;render();setTimeout(()=>{const e=document.getElementById('fcard');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},50)}
 async function saveFill(tid,i){const g=x=>document.getElementById(x),t=S.trades.find(x=>x.id==tid),o=t.fills[i];if(!o)return;
@@ -263,7 +333,7 @@ function setCur(id,v){S.trades.find(t=>t.id==id).cur=N(v);save('trades');render(
 function setN(id,k,v){S.trades.find(t=>t.id==id)[k]=v;save('trades')}
 function setS(k,v){S.set[k]=N(v);save('set');toast('Đã lưu')}
 function addCash(){const a=N($('#ca').value),d=$('#cd').value;if(!a||!d)return toast('Nhập ngày và số tiền');S.cash.push({id:uid(),d,t:$('#ct').value,a,n:$('#cn').value});save('cash');render()}
-function render(){if(!READY)return;$('#app').style.maxWidth=view=='list'||view=='mkt'||view=='dash'?'none':'';$('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${view==k||(view=='det'&&k=='list')?'on':''}" onclick="go('${k}')">${l}</button>`).join('')+`<span id=sync class=mu style="margin-left:auto;align-self:center;white-space:nowrap;padding-left:12px">${SYNC}</span>`;$('#app').innerHTML=V[view]();if(view=='mkt')MB.mount()}
+function render(){if(!READY)return;$('#app').style.maxWidth=view=='list'||view=='mkt'||view=='scr'||view=='dash'?'none':'';$('#nav').innerHTML=TABS.map(([k,l])=>`<button class="${view==k||(view=='det'&&k=='list')?'on':''}" onclick="go('${k}')">${l}</button>`).join('')+`<span id=sync class=mu style="margin-left:auto;align-self:center;white-space:nowrap;padding-left:12px">${SYNC}</span>`;$('#app').innerHTML=V[view]();if(view=='mkt')MB.mount();if(view=='scr')SC.mount()}
 const acct=()=>`<div class=card><b>Tài khoản</b><p class=mu>Đang đăng nhập: ${esc(SES&&SES.email||'')}</p><button class="b g" onclick="logout()">Đăng xuất</button></div><div class=card><b>Sao lưu</b><p class=mu>Tải toàn bộ lệnh, tiền nạp rút và cài đặt thành một file để cất giữ. Ảnh chụp màn hình không nằm trong file này.</p><button class=b onclick="backup()">Tải bản sao lưu</button><div style="margin-top:12px"><label for=rf>Nhập lệnh hoặc khôi phục từ file sao lưu</label><input type=file id=rf accept=".json,application/json" onchange="pickR(this)"></div>${PENDR?`<p class=mu>File có ${PENDR.trades.length} lệnh và ${PENDR.cash.length} dòng nạp/rút.</p><button class=b onclick="doMerge()">Thêm các lệnh này vào dữ liệu hiện có</button> <button class="b g" onclick="this.dataset.a?doRestore():(this.dataset.a=1,this.textContent='Bấm lần nữa để ghi đè')">Ghi đè toàn bộ dữ liệu hiện tại</button>`:''}</div>`;
 {const o=V.set;V.set=()=>o()+acct()}
 function backup(){const b=new Blob([JSON.stringify({v:1,at:new Date().toISOString(),trades:S.trades,cash:S.cash,set:S.set},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='nhat-ky-trading-'+today()+'.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
