@@ -229,7 +229,7 @@ document.addEventListener('touchmove',e=>{if(locked&&e.cancelable)e.preventDefau
 document.addEventListener('contextmenu',e=>{if(el()&&svgOf(e))e.preventDefault()});
 window.addEventListener('resize',()=>{const e=el();if(e&&ROWS.length&&!drag&&true)render()});
 function buildEvents(){EVT={};BRK=[];const all=CHARTS.map(c=>c.id),add=(ids,e)=>ids.forEach(id=>(EVT[id]=EVT[id]||[]).push(e)),nf=v=>v.toLocaleString('vi-VN'),den={total:all.filter(i=>i!='grp'),grp_n:['grp']};
-Object.keys(den).forEach(k=>{let prev=null;ROWS.forEach(r=>{const v=r[k];if(v==null)return;if(prev!=null&&Math.abs(v-prev)>=10)add(den[k],{t:r.t,date:r.date,note:'Mẫu số đổi: '+nf(prev)+' → '+nf(v)+(k=='total'?' cổ phiếu (theo TradingView)':' cổ phiếu của nhóm')});prev=v})});
+Object.keys(den).forEach(k=>{let prev=null;ROWS.forEach(r=>{const v=r[k];if(v==null)return;if(prev!=null&&v!==prev)add(den[k],{t:r.t,date:r.date,note:'Mẫu số đổi: '+nf(prev)+' → '+nf(v)+(k=='total'?' cổ phiếu (theo TradingView)':' cổ phiếu của nhóm')});prev=v})});
 (EV.marks||[]).forEach(m=>add(m.charts||all,{t:Date.parse(m.date)/864e5,date:m.date,note:m.note}));
 (EV.breaks||[]).forEach(b=>{const a=Date.parse(b.from)/864e5,z=Date.parse(b.to)/864e5;BRK.push({a,b:z});add(all,{t:(a+z)/2,date:b.from,lab:fd(b.from,1)+' → '+fd(b.to,1),note:b.note})})}
 function setRows(rows,src){ROWS=rows;SRC=src;ROWS.forEach(r=>r.t=Date.parse(r.date)/864e5);FIRST=ROWS[0].t;LAST=ROWS[ROWS.length-1].t;endT=LAST;CHARTS.forEach(c=>c.pts=ROWS.map(r=>({t:r.t,r,v:c.S.map(s=>s.f(r))})).filter(p=>p.v.some(v=>v!=null)));buildEvents()}
