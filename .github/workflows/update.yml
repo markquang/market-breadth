@@ -2,8 +2,8 @@ name: Cap nhat suc manh thi truong
 on:
   schedule:
     - cron: "20 8 * * 1-5"   # 15:20 giờ Việt Nam - lần chạy chính, thứ Hai đến thứ Sáu
-    - cron: "37 8 * * 1-5"
-    - cron: "7 9 * * 1-5" 
+    - cron: "37 8 * * 1-5"   # 15:37 giờ Việt Nam - dự phòng
+    - cron: "7 9 * * 1-5"    # 16:07 giờ Việt Nam - dự phòng
     - cron: "30 9 * * 1-5"   # 16:30 giờ Việt Nam - chạy lại dự phòng (ghi đè đúng ngày đó, không bị trùng dòng)
   workflow_dispatch:          # nút chạy tay trong tab Actions
     inputs:
@@ -32,7 +32,13 @@ jobs:
       - env:
           UPDATE_DATE: ${{ github.event.inputs.date }}
         run: python scripts/update.py ${{ github.event.inputs.dry == 'true' && '--dry' || '' }} ${{ github.event.inputs.prices == 'true' && '--prices' || '' }}
+      - name: Loc co phieu gan dinh 52 tuan va 3 thang
+        if: ${{ !cancelled() && github.event.inputs.prices != 'true' }}
+        env:
+          UPDATE_DATE: ${{ github.event.inputs.date }}
+        run: python scripts/screener.py ${{ github.event.inputs.dry == 'true' && '--dry' || '' }}
       - name: Luu du lieu moi
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "market-bot"
           git config user.email "market-bot@users.noreply.github.com"
