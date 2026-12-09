@@ -266,14 +266,16 @@ const SB=window.SC_BASE||'../data/screener/',el=()=>document.getElementById('sc'
 const x2=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SECT={'commercial services':'Dịch vụ thương mại','communications':'Truyền thông','consumer durables':'Hàng tiêu dùng lâu bền','consumer non-durables':'Hàng tiêu dùng không lâu bền','consumer services':'Dịch vụ tiêu dùng','distribution services':'Dịch vụ phân phối','electronic technology':'Công nghệ điện tử','energy minerals':'Khoáng sản năng lượng','finance':'Tài chính','health services':'Dịch vụ y tế','health technology':'Công nghệ y tế','industrial services':'Dịch vụ công nghiệp','miscellaneous':'Khác','non-energy minerals':'Khoáng sản phi năng lượng','process industries':'Công nghiệp chế biến','producer manufacturing':'Chế tạo sản xuất','retail trade':'Bán lẻ','technology services':'Dịch vụ công nghệ','transportation':'Vận tải','utilities':'Tiện ích'};
 const secVi=s=>s?(SECT[String(s).toLowerCase()]||s):'–';
-const COLS=[['s','Mã',1],['p','Giá'],['c','% ngày'],['v','KL'],['m1','Perf 1M'],['m3','Perf 3M'],['m6','Perf 6M'],['y','Perf 52W'],['sec','Nhóm ngành',1]];
+const COLS=[['s','Mã',1],['p','Giá'],['c','% ngày'],['v','KL'],['m1','Perf 1T'],['m3','Perf 3T'],['m6','Perf 6T'],['y','Perf 52T'],['sec','Nhóm ngành',1]];
 const WD=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'],wd=iso=>WD[new Date(iso+'T12:00:00').getDay()];
 const nf=(v,d)=>v.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
 const fpc=v=>v==null?'–':(v>0?'+':'')+nf(v,2)+'%',fpr=v=>v==null?'–':nf(v,v%1?2:0),fvol=v=>v==null?'–':v>=1e6?nf(v/1e6,2)+'M':v>=1e3?nf(v/1e3,2)+'K':nf(v,0),cls=v=>v==null||v==0?'':v>0?'up':'dn',kl=v=>v>=1e3&&v%1e3==0?nf(v/1e3,0)+'K':fvol(v);
 const ci='<svg width=16 height=16 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round aria-hidden=true><rect x=3 y=5 width=18 height=16 rx=3 /><path d="M3 10h18M8 3v4M16 3v4" /></svg>';
 let DATES=[],cur='',DATA={},LOADED=false,ERR='',calOpen=false,cm='';
-const SORT={h52:{k:'m1',d:-1},h3m:{k:'m1',d:-1}};
-function sorted(key,rows){const o=SORT[key],k=o.k,txt=k=='s'||k=='sec',val=r=>k=='sec'?(r.sec?secVi(r.sec):null):r[k];return[...rows].sort((a,b)=>{const A=val(a),B=val(b);if(A==null&&B==null)return 0;if(A==null)return 1;if(B==null)return-1;return(txt?String(A).localeCompare(String(B),'vi'):A-B)*o.d})}
+const SORT={h52:{k:null,d:-1},h3m:{k:null,d:-1}},SKEYS=['s','p','c','v','m1','m3','m6','y','sec'],dd=k=>(k=='s'||k=='sec')?1:-1;
+try{const z=JSON.parse(localStorage.getItem('scsort')||'null');if(z)for(const t of['h52','h3m']){const q=z[t];if(q&&SKEYS.includes(q.k)&&(q.d==1||q.d==-1))SORT[t]={k:q.k,d:q.d}}}catch(e){}
+const saveSort=()=>{try{localStorage.setItem('scsort',JSON.stringify(SORT))}catch(e){}};
+function sorted(key,rows){const o=SORT[key],k=o.k;if(!k)return[...rows];const txt=k=='s'||k=='sec',val=r=>k=='sec'?(r.sec?secVi(r.sec):null):r[k];return[...rows].sort((a,b)=>{const A=val(a),B=val(b);if(A==null&&B==null)return 0;if(A==null)return 1;if(B==null)return-1;return(txt?String(A).localeCompare(String(B),'vi'):A-B)*o.d})}
 function tbl(key,ttl,sub,rows){const o=SORT[key],R=sorted(key,rows||[]);
 return`<div class="card tw"><div class=sch><div><b>${ttl}</b><div class=mu>${sub}</div></div><span class=cnt>${R.length} mã</span></div>`+(R.length?`<table><thead><tr>${COLS.map(([k,l,t])=>`<th class="sb${o.k==k?' on':''}"${t&&k!='s'?' style="text-align:left"':''} onclick="SC.sort('${key}','${k}')">${l}${o.k==k?(o.d<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr><td><b>${x2(r.s)}</b></td><td>${fpr(r.p)}</td><td class="${cls(r.c)}">${fpc(r.c)}</td><td>${fvol(r.v)}</td>${['m1','m3','m6','y'].map(k=>`<td class="${cls(r[k])}">${fpc(r[k])}</td>`).join('')}<td class=sct>${x2(secVi(r.sec))}</td></tr>`).join('')}</tbody></table>`:`<p class=mu style="padding:4px 14px 14px;margin:0">Không có mã nào thỏa bộ lọc ngày này.</p>`)+`</div>`}
 function calHtml(){const[y,m]=cm.split('-').map(Number),off=(new Date(y,m-1,1).getDay()+6)%7,dim=new Date(y,m,0).getDate(),pdim=new Date(y,m-1,0).getDate(),set=new Set(DATES),td=today();
@@ -304,7 +306,7 @@ function step(n){const i=DATES.indexOf(cur)+n;if(i>=0&&i<DATES.length)pick(DATES
 function cal(e){if(e)e.stopPropagation();calOpen=!calOpen;if(calOpen)cm=cur.slice(0,7);draw()}
 function mon(n){let[y,m]=cm.split('-').map(Number);m+=n;if(m<1){m=12;y--}if(m>12){m=1;y++}cm=y+'-'+String(m).padStart(2,'0');draw()}
 function tdy(){const t=today();if(DATES.includes(t))pick(t);else{toast('Hôm nay chưa có dữ liệu, chuyển tới phiên mới nhất');pick(DATES[DATES.length-1])}}
-function sort(key,k){const o=SORT[key];if(o.k==k)o.d=-o.d;else{o.k=k;o.d=(k=='s'||k=='sec')?1:-1}draw()}
+function sort(key,k){const o=SORT[key];if(o.k==k){if(o.d==dd(k))o.d=-o.d;else o.k=null}else{o.k=k;o.d=dd(k)}saveSort();draw()}
 document.addEventListener('click',e=>{if(calOpen&&!e.target.closest('.calw')){calOpen=false;draw()}});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&calOpen){calOpen=false;draw()}});
 return{mount,pick,step,cal,mon,today:tdy,sort}})();
