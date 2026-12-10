@@ -37,6 +37,12 @@ jobs:
         env:
           UPDATE_DATE: ${{ github.event.inputs.date }}
         run: python scripts/screener.py ${{ github.event.inputs.dry == 'true' && '--dry' || '' }}
+      - name: Them nen VN-Index
+        if: ${{ !cancelled() && github.event.inputs.prices != 'true' }}
+        continue-on-error: true
+        env:
+          UPDATE_DATE: ${{ github.event.inputs.date }}
+        run: python scripts/vnindex.py ${{ github.event.inputs.dry == 'true' && '--dry' || '' }}
       - name: Luu du lieu moi
         if: ${{ !cancelled() }}
         run: |
