@@ -27,6 +27,7 @@ tr.cl:hover .ci{background:var(--cd)}.gh{text-align:center!important;font-weight
 .vl b{color:var(--tx);font-weight:600}.vl b.up{color:var(--up)}.vl b.dn{color:var(--dn)}
 :root{--s1:#b983ff;--s2:#4da3ff;--s3:#7ee34a;--s4:#ff3b3b}
 .vl .sm{cursor:pointer;margin-right:14px;white-space:nowrap;-webkit-user-select:none;user-select:none;display:inline-block}.vl .sm b{color:inherit}.vl .sm.off{opacity:.38;text-decoration:line-through}
+#mb.fitm .card{padding:8px 10px}#mb.fitm .fitbar{margin:0 0 8px;padding:6px 10px;position:relative;gap:4px 0}#mb.fitm .fitbar .ttl{font-size:15px;letter-spacing:.04em;text-transform:uppercase}#mb.fitm #mbv{margin:0 auto 8px}#mb.fitm #mbc{gap:8px}#mb.fitm .row>b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#mb.fitm .row{flex-wrap:nowrap}#mb.fitm .row .mu,#mb.fitm .row .lg{white-space:nowrap;flex:none}#mb.fitm .lg span,#mb.fitm .vl,#mb.fitm .row .mu{font-size:12px}#mb.fitm .vl .sm{margin-right:10px}.hq{font-weight:700;margin-left:6px}.hintpop{position:absolute;right:8px;top:100%;margin:6px 0 0!important;z-index:30;max-width:min(560px,90vw);box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:13px;line-height:1.5;color:var(--mu);display:block}#app:has(#mb.fitm){padding-top:8px!important;padding-bottom:10px!important}
 img.th{height:54px;border-radius:6px;border:1px solid var(--ln)}.imgs{display:flex;gap:8px;flex-wrap:wrap}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 16px;border-radius:20px;opacity:0;transition:opacity .2s;z-index:20;pointer-events:none}
 
@@ -173,16 +174,21 @@ const MB=(()=>{
 const $=s=>document.querySelector(s),el=()=>document.getElementById('mb');
 const esc2=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const FX=true,PT='#04030c',CS='stroke="var(--bg)" stroke-width=2',ZU='rgba(56,232,168,.09)',ZD='rgba(255,92,143,.09)';
-let W=640,IW=0,ID=0,G=0,H=260;const L=12,R=66,T=14,B=44;
+let W=640,IW=0,ID=0,G=0,H=260;const L=12,R=66,T=14;let B=44;
 let C=1,cols=0;try{cols=+localStorage.getItem('mbcols')||0}catch(e){}
+let FITM=false;try{FITM=localStorage.getItem('mbfit')=='1'}catch(e){}const FIT={v:210,b:150};const fitOK=()=>innerWidth>=1000&&innerHeight>=700,isFit=()=>FITM&&fitOK();
 let ROWS=[],MODE='d',T0=0,T1=0,FIRST=0,LAST=0,drag=null,pinch=null,noDrag=false,raf=0,SRC='',lastHv=null;const CHm={},TP=new Map();let EV={},BRK=[],EVT={};const STARS={},BASE=window.MB_BASE||'../data/';
 try{const m=localStorage.getItem('mbmode');if(m=='d'||m=='w'||m=='m')MODE=m}catch(e){}
 let VD=[],vfrac=.66,vdrag=null,vraf=0;const VS={d:600,w:400,h:380};try{const z=+localStorage.getItem('mbvs');if(z>=.2&&z<=.8)vfrac=z}catch(e){}
 const AX={d:null,w:null,m:null},VC={d:[],w:[],m:[]},VCi={d:[],w:[],m:[]},TOLS={d:3,w:1,m:1};
 const SMP=[10,20,50,200];let SMAon={d:[1,1,1,1],w:[1,1,1,1],m:[1,1,1,1]};try{const z=JSON.parse(localStorage.getItem('mbsma')||'null');if(z)['d','w','m'].forEach(g=>{if(z[g]&&z[g].length==4)SMAon[g]=z[g].map(v=>v?1:0)})}catch(e){}
-function fit(){const aw=el().clientWidth,m=Math.max(1,Math.floor(aw/260)),want=cols||(innerWidth>=1000?4:1);C=Math.max(...[1,2,4].filter(c=>c<=m&&c<=want));const cw=(Math.min(aw,C==1?1400:aw)-12*(C-1))/C;W=Math.max(220,Math.min(2000,Math.floor(cw-30)));IW=W-L-R;G=W<500?16:22;ID=IW-G;H=C==1?260:Math.max(240,Math.min(560,Math.floor((innerHeight-260)/(8/C))-115))}
-function layoutBtns(){const m=Math.max(1,Math.floor(el().clientWidth/260));return '<span class=lay><span class=mu style="margin-right:6px">Bố cục:</span>'+[1,2,4].filter(c=>c<=m).map(c=>`<button class="${C==c?'on':''}" onclick="MB.setC(${c})">${c}×${8/c}</button>`).join('')+'</span>'}
-function setC(c){cols=c;try{localStorage.setItem('mbcols',c)}catch(e){}render()}
+function fit(){const aw=el().clientWidth,fm=isFit(),m=Math.max(1,Math.floor(aw/260)),want=fm?4:(cols||(innerWidth>=1000?4:1));C=Math.max(...[1,2,4].filter(c=>c<=m&&c<=want));B=fm?30:44;const gap=fm?8:12,cw=(Math.min(aw,C==1?1400:aw)-gap*(C-1))/C;W=Math.max(220,Math.min(2000,Math.floor(cw-(fm?22:30))));IW=W-L-R;G=W<500?16:22;ID=IW-G;H=fm?Math.round(FIT.b):(C==1?260:Math.max(240,Math.min(560,Math.floor((innerHeight-260)/(8/C))-115)))}
+function layoutBtns(q){const m=Math.max(1,Math.floor(el().clientWidth/260)),fm=isFit();return '<span class=lay><span class=mu style="margin-right:6px">Bố cục:</span>'+[1,2,4].filter(c=>c<=m).map(c=>`<button class="${C==c&&!fm?'on':''}" onclick="MB.setC(${c})">${c}×${8/c}</button>`).join('')+(fitOK()?`<button class="${fm?'on':''}" onclick="MB.setFit()" title="Hiện cả 10 chart trong một màn hình">Vừa màn hình</button>`:'')+(q?'<button class=hq onclick="MB.hint()" title="Hướng dẫn">?</button>':'')+'</span>'}
+function setC(c){cols=c;FITM=false;try{localStorage.setItem('mbcols',c);localStorage.setItem('mbfit','0')}catch(e){}render()}
+function setFit(){FITM=!FITM;try{localStorage.setItem('mbfit',FITM?'1':'0')}catch(e){}render()}
+function hint(){const h=document.getElementById('mbh');if(h)h.style.display=h.style.display=='none'?'block':'none'}
+/* Vừa màn hình: đo chiều cao thật rồi chia đều cho 3 hàng (VN-Index + 2 hàng sức mạnh) cho đến khi vừa khít màn hình */
+function fitScreen(){if(!isFit()||!el())return;for(let k=0;k<5;k++){const c=document.getElementById('mbc');if(!c)return;const d=(innerHeight-12)-(c.getBoundingClientRect().bottom+scrollY);if(d>=-1&&d<=6)break;const q=d/3;FIT.v=Math.max(100,FIT.v+q);FIT.b=Math.max(80,FIT.b+q);renderCharts();renderVN()}}
 const fd=(s,y4)=>{const p=s.split('-');return p[2]+'/'+p[1]+'/'+(y4?p[0]:p[0].slice(2))};
 const fp=v=>v.toLocaleString('vi-VN',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
 const fr=v=>v.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2})+' lần';
@@ -241,8 +247,8 @@ function retrack(){if(!lastHv||drag||pinch)return;const s=document.querySelector
 function draw(c){const g=MODE,A=AX[g],P=c.P[g],u0=U(g,T0),u1=U(g,T1),sp=u1-u0||1,uE=u1+sp*G/ID,PW=winSl(P,u0,uE),vals=[];
 PW.forEach(p=>{if(p.i>=u0-.5&&p.i<=uE+.5)p.v.forEach(v=>v!=null&&vals.push(v))});
 const last=c.S.map((s,i)=>{const D_=c.P.d;for(let k=D_.length-1;k>=0;k--)if(D_[k].v[i]!=null)return{v:D_[k].v[i],r:D_[k].r};return null});
-const lg=c.S.length>1?'<span class=lg>'+c.S.map(s=>`<span style="color:${s.c}">● ${s.n}</span>`).join('')+'</span>':(last[0]?`<span class=mu>Mới nhất ${fd(last[0].r.date,1)}: <b style="color:${c.S[0].c}">${(c.S[0].fmt||fp)(last[0].v)}</b></span>`:'');
-const head=`<div class=row><b>${c.title}</b>${lg}</div>`;
+const lg=c.S.length>1?'<span class=lg>'+c.S.map(s=>`<span style="color:${s.c}">● ${s.n}</span>`).join('')+'</span>':(last[0]&&!isFit()?`<span class=mu>Mới nhất ${fd(last[0].r.date,1)}: <b style="color:${c.S[0].c}">${(c.S[0].fmt||fp)(last[0].v)}</b></span>`:'');
+const head=`<div class=row><b title="${esc2(c.title)}">${c.title}</b>${lg}</div>`;
 if(!vals.length){delete CHm[c.id];return`<div class=card>${head}<div class=mu style="padding:30px 0">Chưa có dữ liệu trong khoảng thời gian này</div></div>`}
 let mx=Math.max(...vals,c.z?c.z+5:0,c.ref?c.ref*1.5:0)*1.08||1;const X=i=>L+(i-u0)/sp*ID,Xt=t=>X(U(g,t)),Y=v=>T+(mx-v)/mx*(H-T-B);
 const raw=mx/5,mg=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(k=>k*mg).find(s=>s>=raw);let gg='';
@@ -252,7 +258,7 @@ const ln=(v,lab)=>`<line x1=${L} x2=${W-R} y1=${Y(v).toFixed(1)} y2=${Y(v).toFix
 if(c.z)gg+=ln(c.z,c.z+'%');if(c.ref)gg+=ln(c.ref,c.ref);
 gg+=`<line x1=${L} x2=${W-R} y1=${H-B} y2=${H-B} stroke="var(--mu)"/>`;
 const N=W<500?2:5;for(let k=0;k<=N;k++){gg+=`<text x=${(L+ID*k/N).toFixed(1)} y=${H-B+16} text-anchor=${k==0?'start':k==N?'end':'middle'} font-size=11 fill="var(--mu)">${axLab(g,Math.round(u0+sp*k/N))}</text>`}
-gg+=`<text x=${L+IW/2} y=${H-5} text-anchor=middle font-size=12 fill="var(--tx)">Thời gian</text>`;
+if(!isFit())gg+=`<text x=${L+IW/2} y=${H-5} text-anchor=middle font-size=12 fill="var(--tx)">Thời gian</text>`;
 let lines='';c.S.forEach((s,i)=>{const Pi=PW.filter(p=>p.v[i]!=null);if(!Pi.length)return;const cut=Pi.map((p,k)=>k==0||BRK.some(b=>Pi[k-1].rt<=b.a&&p.rt>=b.b));let d='';Pi.forEach((p,k)=>{d+=(cut[k]?'M':'L')+X(p.i).toFixed(1)+','+Y(p.v[i]).toFixed(1)});
 let area='';if(FX){let seg=[],ar='';const fl=()=>{if(seg.length>1)ar+='M'+seg[0][0]+','+(H-B)+' '+seg.map(q=>'L'+q[0]+','+q[1]).join(' ')+' L'+seg[seg.length-1][0]+','+(H-B)+'Z';seg=[]};Pi.forEach((p,k)=>{if(cut[k])fl();seg.push([X(p.i).toFixed(1),Y(p.v[i]).toFixed(1)])});fl();area=`<defs><linearGradient id="ag_${c.id}_${i}" x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color="${s.c}" stop-opacity=${c.S.length>1?.16:.34} /><stop offset=1 stop-color="${s.c}" stop-opacity=0 /></linearGradient></defs><path d="${ar}" fill="url(#ag_${c.id}_${i})"/>`}
 lines+=area+`<path d="${d}" fill=none stroke="${s.c}" stroke-width=2 ${FX?`style="filter:drop-shadow(0 0 5px ${s.c}99)" `:''}/>`;
@@ -274,7 +280,7 @@ function setV(D){VD=D}
 function lgS(o,p){const g=o.g;return SMP.map((n,q)=>`<span class="sm${SMAon[g][q]?'':' off'}" data-k="${g}:${q}" style="color:var(--s${q+1})">SMA ${n} <b>${p&&p.s[q]!=null?fx(p.s[q]):'–'}</b></span>`).join('')}
 function lgV(o,p){if(!p)return'<span>Không có phiên giao dịch</span>';const q=o.D[p.k-1],ch=q?(p.c-q.c)/q.c*100:null,k=p.c>=p.o?'up':'dn',dd=o.g=='w'?'Tuần '+fd(p.date,1).slice(0,5)+'–'+fd(p.z,1).slice(0,5):o.g=='m'?'Tháng '+p.date.slice(5,7)+'/'+p.date.slice(0,4):fd(p.date,1);
 return`${dd} · Mở <b>${fx(p.o)}</b> Cao <b>${fx(p.h)}</b> Thấp <b>${fx(p.l)}</b> Đóng <b class=${k}>${fx(p.c)}</b>${ch==null?'':` <b class=${k}>${ch>0?'+':''}${fx(ch)}%</b>`} · KL <b>${fvl(p.v)}</b>`}
-function fitV(){const box=document.getElementById('mbv');if(!box)return;const stk=el().clientWidth<720;box.classList.toggle('stk',stk);box.style.setProperty('--vs',vfrac);box.style.maxWidth=C==1?'1400px':'none';VS.h=stk?300:380;['d','w'].forEach(k=>{const c=box.querySelector('.vc.v'+k);VS[k]=Math.max(200,Math.floor(c.clientWidth-30))})}
+function fitV(){const box=document.getElementById('mbv');if(!box)return;const stk=el().clientWidth<720;box.classList.toggle('stk',stk);box.style.setProperty('--vs',vfrac);box.style.maxWidth=C==1&&!isFit()?'1400px':'none';VS.h=isFit()?Math.round(FIT.v):(stk?300:380);['d','w'].forEach(k=>{const c=box.querySelector('.vc.v'+k);VS[k]=Math.max(200,Math.floor(c.clientWidth-(isFit()?22:30)))})}
 function drawV(k){const g=k=='d'?'d':(MODE=='m'?'m':'w'),D=VC[g],id='vn'+k,Wd=VS[k],Hd=VS.h,IWd=Wd-L-R,Gd=Wd<500?16:22,IDd=IWd-Gd,u0=U(g,T0),u1=U(g,T1),sp=u1-u0||1,uE=u1+sp*Gd/IDd,title=g=='d'?'VN-Index · Nến ngày':g=='w'?'VN-Index · Nến tuần':'VN-Index · Nến tháng';
 const a=lb(D,u0-1),e=lb(D,uE+1+1e-9),vis=D.slice(a,e);
 if(!vis.length){delete CHm[id];return`<div class=row><b>${title}</b></div><div class=mu style="padding:30px 0">Chưa có dữ liệu VN-Index trong khoảng thời gian này</div>`}
@@ -284,7 +290,7 @@ const raw=(hi-lo)/5,mg=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(q=>
 for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st){const y=Y(v);if(ly!=null&&Math.abs(ly-y)<10)continue;gg+=`<line x1=${L} x2=${Wd-R} y1=${y.toFixed(1)} y2=${y.toFixed(1)} stroke="var(--ln)"/><text class=yt data-y=${y.toFixed(1)} x=${Wd-R+6} y=${(y+4).toFixed(1)} font-size=11 fill="var(--mu)">${fx(v,st<1?2:0)}</text>`}
 gg+=`<line x1=${L} x2=${Wd-R} y1=${PB+4} y2=${PB+4} stroke="var(--ln)"/><text x=${Wd-R+6} y=${(YV(vm)+4).toFixed(1)} font-size=11 fill="var(--mu)">${vm>=1e9?fx(vm/1e9,1)+' tỷ':fx(vm/1e6,0)+'M'}</text><line x1=${L} x2=${Wd-R} y1=${Hd-B} y2=${Hd-B} stroke="var(--mu)"/>`;
 const N=Wd<500?2:5;for(let q=0;q<=N;q++){gg+=`<text x=${(L+IDd*q/N).toFixed(1)} y=${Hd-B+16} text-anchor=${q==0?'start':q==N?'end':'middle'} font-size=11 fill="var(--mu)">${axLab(g,Math.round(u0+sp*q/N))}</text>`}
-gg+=`<text x=${L+IWd/2} y=${Hd-5} text-anchor=middle font-size=12 fill="var(--tx)">Thời gian</text>`;
+if(!isFit())gg+=`<text x=${L+IWd/2} y=${Hd-5} text-anchor=middle font-size=12 fill="var(--tx)">Thời gian</text>`;
 const ppd=IDd/sp,bw=Math.max(1,Math.min(ppd*.72,g=='d'?14:g=='w'?36:44)),P={u:['','',''],d:['','','']};
 vis.forEach(p=>{const x=X(p.i),aa=P[p.c>=p.o?'u':'d'],yo=Y(p.o),yc=Y(p.c);aa[0]+=`M${x.toFixed(1)} ${Y(p.h).toFixed(1)}V${Y(p.l).toFixed(1)}`;aa[1]+=`M${(x-bw/2).toFixed(1)} ${Math.min(yo,yc).toFixed(1)}h${bw.toFixed(1)}v${Math.max(1,Math.abs(yo-yc)).toFixed(1)}h${(-bw).toFixed(1)}z`;if(p.v)aa[2]+=`M${(x-bw/2).toFixed(1)} ${(Hd-B).toFixed(1)}h${bw.toFixed(1)}V${YV(p.v).toFixed(1)}h${(-bw).toFixed(1)}z`});
 let smL='';SMAon[g].forEach((on,q)=>{if(!on)return;let d='',has=false;D.slice(Math.max(0,a-1),Math.min(D.length,e+1)).forEach(p=>{if(p.s[q]==null)return;d+=(has?'L':'M')+X(p.i).toFixed(1)+' '+Y(p.s[q]).toFixed(1);has=true});if(has)smL+=`<path d="${d}" fill=none stroke="var(--cd)" stroke-width=1.8 stroke-opacity=.55 stroke-linejoin=round /><path d="${d}" fill=none stroke="var(--s${q+1})" stroke-width=.85 stroke-linejoin=round />`});
@@ -292,8 +298,8 @@ gg+=`<g clip-path="url(#cp_${id})">`+[['u','--up'],['d','--dn']].map(([q,cv])=>`
 if(ly!=null){const col=lastC.c>=lastC.o?'var(--up)':'var(--dn)';gg+=`<line x1=${L} x2=${Wd-R} y1=${ly.toFixed(1)} y2=${ly.toFixed(1)} stroke="${col}" stroke-dasharray="4 3"/><rect x=${Wd-R+2} y=${(ly-8).toFixed(1)} width=60 height=16 rx=3 fill="${col}"/><text x=${Wd-R+32} y=${(ly+4).toFixed(1)} text-anchor=middle font-size=11 font-weight=700 fill="${PT}">${fx(lastC.c)}</text>`}
 gg+=`<g id=hv_${id} style="display:none">${g!='d'?`<rect class=wh y=${T} height=${Hd-T-B} fill="var(--ac)" fill-opacity=.12 />`:''}<line y1=${T} y2=${Hd-B} stroke="var(--mu)" stroke-dasharray="3 3"/><g class=hz style="display:none"><line class=hh stroke-dasharray="4 3" stroke-width=1.2 /><rect class=hr x=${Wd-R+2} width=60 height=16 rx=3 /><text class=ht x=${Wd-R+32} text-anchor=middle font-size=11 font-weight=700 fill="${PT}"></text></g></g>`;
 const o=CHm[id]={v:k,g,D,byI:VCi[g],X,Y,W:Wd,ID:IDd,H:Hd,lo,hi,u0,u1,uE,bw};
-const nl=Math.max(1,Math.ceil((g=='d'?105:120)*7/Wd));
-return`<div class=row><b>${title}</b></div><div class="mu vl" id=lg_${id} style="min-height:${nl*18}px;line-height:18px;margin:4px 0 2px">${lgV(o,lastC)}</div><div class="mu vl" id=ls_${id} style="min-height:${Math.max(1,Math.ceil(540/Wd))*18}px;line-height:18px;margin:0 0 2px">${lgS(o,lastC)}</div><div class=cv><svg data-m=${id} viewBox="0 0 ${Wd} ${Hd}" style="cursor:grab"><defs><clipPath id=cp_${id}><rect x=${L} y=${T} width=${IWd} height=${Hd-T-B} /></clipPath></defs>${gg}</svg></div>`}
+const nl=Math.max(1,Math.ceil((g=='d'?105:120)*7/Wd)),LH=isFit()?16:18;
+return`<div class=row><b>${title}</b></div><div class="mu vl" id=lg_${id} style="min-height:${nl*LH}px;line-height:${LH}px;margin:${isFit()?2:4}px 0 2px">${lgV(o,lastC)}</div><div class="mu vl" id=ls_${id} style="min-height:${Math.max(1,Math.ceil(540/Wd))*LH}px;line-height:${LH}px;margin:0 0 2px">${lgS(o,lastC)}</div><div class=cv><svg data-m=${id} viewBox="0 0 ${Wd} ${Hd}" style="cursor:grab"><defs><clipPath id=cp_${id}><rect x=${L} y=${T} width=${IWd} height=${Hd-T-B} /></clipPath></defs>${gg}</svg></div>`}
 function renderVN(){const box=document.getElementById('mbv');if(!box||!VD.length||!AX.d)return;fitV();box.querySelector('.vd').innerHTML=drawV('d');box.querySelector('.vw').innerHTML=drawV('w')}
 function renderAll(){renderCharts();renderVN()}
 function showV(o,ti){const hv=document.getElementById('hv_vn'+o.v),lg=document.getElementById('lg_vn'+o.v);if(!hv)return;
@@ -315,10 +321,14 @@ window.addEventListener('pointermove',e=>{if(!vdrag)return;vfrac=Math.max(.2,Mat
 document.addEventListener('dblclick',e=>{if(e.target.closest&&e.target.closest('#vsp')){vfrac=.66;try{localStorage.setItem('mbvs',vfrac)}catch(_){}renderVN()}});
 document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.sm');if(!s||!el())return;const[k,q]=s.dataset.k.split(':');SMAon[k][+q]=SMAon[k][+q]?0:1;try{localStorage.setItem('mbsma',JSON.stringify(SMAon))}catch(_){}renderVN()});
 function renderCharts(){const e=document.getElementById('mbc');if(!e||!AX.d)return;fit();e.style.setProperty('--cols',C);e.style.maxWidth=C==1?'1400px':'none';e.innerHTML=CHARTS.map(draw).join('')}
+function hintHTML(co){return 'D: mỗi nến/điểm là 1 phiên · W: 1 tuần · M: 1 tháng. '+(co?'Hai ngón để zoom, vuốt ngang để kéo, chạm giữ để hiện đường dóng, chạm ra ngoài để tắt.':'Lăn chuột trên biểu đồ để dãn/co, giữ chuột trái và kéo để xem trước/sau.')+' ★ là sự kiện (mẫu số đổi, thay đổi cách cập nhật…), '+(co?'chạm':'rê chuột')+' vào sao để xem.'+(VD.length&&el().clientWidth>=720?' Kéo thanh giữa hai chart VN-Index để mở rộng chart này hay chart kia, nhấp đúp vào thanh để về mặc định.':'')}
 function render(){const e=el();if(!e)return;
-if(!ROWS.length||!AX.d){e.innerHTML=`<h2>Sức mạnh thị trường</h2><div class=card><div class=mu>Chưa có dữ liệu thị trường.</div></div>`;return}
-fit();const last=ROWS[ROWS.length-1],age=Math.round((Date.parse(today())-Date.parse(last.date))/864e5),co=matchMedia('(pointer:coarse)').matches;
-e.innerHTML='<h2>Sức mạnh thị trường</h2><div class=mu style="margin-bottom:12px">Dữ liệu đến '+fd(last.date,1)+' · '+esc2(SRC)+'</div>'+(age>5?`<div class="card" style="border-color:var(--dn)"><span class=dn><b>Dữ liệu đã cũ ${age} ngày.</b></span> <span class=mu>Vào tab Actions của repo trên GitHub xem lần chạy gần nhất có báo lỗi không.</span></div>`:'')+'<div class="rg card">'+[['D','d','Mỗi nến hoặc điểm là 1 phiên'],['W','w','Mỗi nến hoặc điểm là 1 tuần'],['M','m','Mỗi nến hoặc điểm là 1 tháng']].map(([l,v,tt])=>`<button class="${MODE==v?'on':''}" title="${tt}" onclick="MB.setR('${v}')">${l}</button>`).join('')+layoutBtns()+'</div>'+'<div class="mu hint">D: mỗi nến/điểm là 1 phiên · W: 1 tuần · M: 1 tháng. '+(co?'Hai ngón để zoom, vuốt ngang để kéo, chạm giữ để hiện đường dóng, chạm ra ngoài để tắt.':'Lăn chuột trên biểu đồ để dãn/co, giữ chuột trái và kéo để xem trước/sau.')+' ★ là sự kiện (mẫu số đổi, thay đổi cách cập nhật…), '+(co?'chạm':'rê chuột')+' vào sao để xem.'+(VD.length&&el().clientWidth>=720?' Kéo thanh giữa hai chart VN-Index để mở rộng chart này hay chart kia, nhấp đúp vào thanh để về mặc định.':'')+'</div>'+(VD.length?'<div id=mbv><div class="card vc vd"></div><div class=vsp id=vsp title="Kéo để mở rộng chart này hay chart kia, nhấp đúp để về mặc định"></div><div class="card vc vw"></div></div>':'')+'<div id=mbc></div>';renderCharts();renderVN()}
+if(!ROWS.length||!AX.d){e.classList.remove('fitm');e.innerHTML=`<h2>Sức mạnh thị trường</h2><div class=card><div class=mu>Chưa có dữ liệu thị trường.</div></div>`;return}
+const fm=isFit();e.classList.toggle('fitm',fm);fit();const last=ROWS[ROWS.length-1],age=Math.round((Date.parse(today())-Date.parse(last.date))/864e5),co=matchMedia('(pointer:coarse)').matches;
+const btns=[['D','d','Mỗi nến hoặc điểm là 1 phiên'],['W','w','Mỗi nến hoặc điểm là 1 tuần'],['M','m','Mỗi nến hoặc điểm là 1 tháng']].map(([l,v,tt])=>`<button class="${MODE==v?'on':''}" title="${tt}" onclick="MB.setR('${v}')">${l}</button>`).join('');
+const top=fm?`<div class="rg card fitbar"><b class=ttl>Sức mạnh thị trường</b><span class=mu style="margin:0 14px 0 10px">Dữ liệu đến ${fd(last.date,1)} · ${esc2(SRC)}</span>${btns}${age>5?`<span class=dn style="margin-left:10px"><b>Dữ liệu đã cũ ${age} ngày</b></span> <span class=mu style="margin-left:6px">xem tab Actions trên GitHub</span>`:''}${layoutBtns(1)}<div id=mbh class="card hintpop" style="display:none">${hintHTML(co)}</div></div>`
+:'<h2>Sức mạnh thị trường</h2><div class=mu style="margin-bottom:12px">Dữ liệu đến '+fd(last.date,1)+' · '+esc2(SRC)+'</div>'+(age>5?`<div class="card" style="border-color:var(--dn)"><span class=dn><b>Dữ liệu đã cũ ${age} ngày.</b></span> <span class=mu>Vào tab Actions của repo trên GitHub xem lần chạy gần nhất có báo lỗi không.</span></div>`:'')+'<div class="rg card">'+btns+layoutBtns()+'</div><div class="mu hint">'+hintHTML(co)+'</div>';
+e.innerHTML=top+(VD.length?'<div id=mbv><div class="card vc vd"></div><div class=vsp id=vsp title="Kéo để mở rộng chart này hay chart kia, nhấp đúp để về mặc định"></div><div class="card vc vw"></div></div>':'')+'<div id=mbc></div>';renderCharts();renderVN();fitScreen()}
 function setR(g){if(g!='d'&&g!='w'&&g!='m')return;MODE=g;try{localStorage.setItem('mbmode',g)}catch(e){}defWin();render()}
 function hide(){const e=el();if(!e)return;e.querySelectorAll('[id^=hv_]').forEach(x=>x.style.display='none');e.querySelectorAll('.tip').forEach(x=>x.style.display='none');e.querySelectorAll('.yt').forEach(t=>t.style.visibility='');resetLg()}
 function showAt(o,ti,tol){if(o.v)return showV(o,ti);const g=o.g,A=AX[g],i0=slotOf(g,ti);let b=null,d=1e9;
@@ -363,7 +373,8 @@ const du=-((e.clientX-drag.x)/drag.w*drag.W)/drag.ID*(drag.u1-drag.u0);applyU(dr
 ['pointerup','pointercancel'].forEach(n=>window.addEventListener(n,e=>{TP.delete(e.pointerId);if(TP.size<2)pinch=null;if(!TP.size)noDrag=false;drag=null;clearTimeout(hold);hold=null;locked=false}));
 document.addEventListener('touchmove',e=>{if((locked||pinch)&&e.cancelable)e.preventDefault()},{passive:false});
 document.addEventListener('contextmenu',e=>{if(el()&&svgOf(e))e.preventDefault()});
-window.addEventListener('resize',()=>{const e=el();if(e&&ROWS.length&&!drag&&!pinch)render()});
+let rzT=0;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{const e=el();if(e&&ROWS.length&&!drag&&!pinch)render()},60)});
+document.addEventListener('click',e=>{const h=document.getElementById('mbh');if(h&&h.style.display!='none'&&!e.target.closest('#mbh,.hq'))h.style.display='none'});
 function buildEvents(){EVT={};BRK=[];const all=CHARTS.map(c=>c.id),add=(ids,e)=>ids.forEach(id=>(EVT[id]=EVT[id]||[]).push(e)),nf=v=>v.toLocaleString('vi-VN'),den={total:all.filter(i=>i!='grp'),grp_n:['grp']};
 Object.keys(den).forEach(k=>{let prev=null;ROWS.forEach(r=>{const v=r[k];if(v==null)return;if(prev!=null&&v!==prev)add(den[k],{t:r.t,date:r.date,note:'Mẫu số đổi: '+nf(prev)+' → '+nf(v)+(k=='total'?' cổ phiếu (theo TradingView)':' cổ phiếu của nhóm')});prev=v})});
 (EV.marks||[]).forEach(m=>add(m.charts||all,{t:Date.parse(m.date)/864e5,date:m.date,note:m.note}));
@@ -374,7 +385,7 @@ let ok=false;try{const r0=await fetch(BASE+'events.json?t='+Date.now(),{cache:'n
 try{const r=await fetch(BASE+'breadth.csv?t='+Date.now(),{cache:'no-store'});if(r.ok){const c=check(await r.text());if(c.rows){setRows(c.rows,'GitHub tự cập nhật');ok=true}}}catch(err){}
 try{const rv=await fetch(BASE+'vnindex.csv?t='+Date.now(),{cache:'no-store'});if(rv.ok){const D=parseV(await rv.text());if(D.length>20)setV(D)}}catch(err){}
 if(!el())return;if(!ok&&!ROWS.length){el().innerHTML='<h2>Sức mạnh thị trường</h2><div class=card><b>Không tải được dữ liệu thị trường.</b><p class=mu>Kiểm tra repo có file data/breadth.csv rồi thử lại.</p><button class="b g" onclick="MB.mount()">Thử lại</button></div>';return}prep();render()}
-return{mount,setR,setC}})();
+return{mount,setR,setC,setFit,hint}})();
 
 /* ===== Lọc cổ phiếu: gần đỉnh 52 tuần / 3 tháng, mỗi phiên một file trong data/screener ===== */
 const SC=(()=>{
