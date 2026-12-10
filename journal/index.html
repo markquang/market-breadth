@@ -27,7 +27,7 @@ tr.cl:hover .ci{background:var(--cd)}.gh{text-align:center!important;font-weight
 .vl b{color:var(--tx);font-weight:600}.vl b.up{color:var(--up)}.vl b.dn{color:var(--dn)}
 :root{--s1:#b983ff;--s2:#4da3ff;--s3:#7ee34a;--s4:#ff3b3b}
 .vl .sm{cursor:pointer;margin-right:14px;white-space:nowrap;-webkit-user-select:none;user-select:none;display:inline-block}.vl .sm b{color:inherit}.vl .sm.off{opacity:.38;text-decoration:line-through}
-#mb.fitm .card{padding:8px 10px}#mb.fitm .fitbar{margin:0 0 8px;padding:6px 10px;position:relative;gap:4px 0}#mb.fitm .fitbar .ttl{font-size:15px;letter-spacing:.04em;text-transform:uppercase}#mb.fitm #mbv{margin:0 auto 8px}#mb.fitm #mbc{gap:8px}#mb.fitm .row>b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#mb.fitm .row{flex-wrap:nowrap}#mb.fitm .row .mu,#mb.fitm .row .lg{white-space:nowrap;flex:none}#mb.fitm .lg span,#mb.fitm .vl,#mb.fitm .row .mu{font-size:12px}#mb.fitm .vl .sm{margin-right:10px}.hq{font-weight:700;margin-left:6px}.hintpop{position:absolute;right:8px;top:100%;margin:6px 0 0!important;z-index:30;max-width:min(560px,90vw);box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:13px;line-height:1.5;color:var(--mu);display:block}#app:has(#mb.fitm){padding-top:8px!important;padding-bottom:10px!important}
+#mb.fitm .card{padding:8px 10px}#mb.fitm .fitbar{margin:0 0 8px;padding:6px 10px;position:relative;gap:4px 0}#mb.fitm .fitbar .ttl{font-size:15px;letter-spacing:.04em;text-transform:uppercase}#mb.fitm #mbv{margin:0 auto 8px}#mb.fitm #mbc{gap:8px}#mb.fitm .row>b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#mb.fitm .row{flex-wrap:nowrap}#mb.fitm .row .mu,#mb.fitm .row .lg{white-space:nowrap;flex:none}#mb.fitm .lg span,#mb.fitm .vl,#mb.fitm .row .mu{font-size:12px}#mb.fitm .vl .sm{margin-right:10px}.hq{font-weight:700;margin-left:6px}.hintpop{position:absolute;right:8px;top:100%;margin:6px 0 0!important;z-index:30;max-width:min(560px,90vw);box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:13px;line-height:1.5;color:var(--mu);display:block}#app:has(#mb.fitm){padding-top:8px!important;padding-bottom:10px!important}#mb .card.zon{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
 img.th{height:54px;border-radius:6px;border:1px solid var(--ln)}.imgs{display:flex;gap:8px;flex-wrap:wrap}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 16px;border-radius:20px;opacity:0;transition:opacity .2s;z-index:20;pointer-events:none}
 
@@ -176,7 +176,7 @@ const esc2=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 const FX=true,PT='#04030c',CS='stroke="var(--bg)" stroke-width=2',ZU='rgba(56,232,168,.09)',ZD='rgba(255,92,143,.09)';
 let W=640,IW=0,ID=0,G=0,H=260;const L=12,R=66,T=14;let B=44;
 let C=1,cols=0;try{cols=+localStorage.getItem('mbcols')||0}catch(e){}
-let FITM=false;try{FITM=localStorage.getItem('mbfit')=='1'}catch(e){}const FIT={v:210,b:150};const fitOK=()=>innerWidth>=1000&&innerHeight>=700,isFit=()=>FITM&&fitOK();
+let FITM=false;try{FITM=localStorage.getItem('mbfit')=='1'}catch(e){}const FIT={v:210,b:150};let STARON=true,ZA=null;try{STARON=localStorage.getItem('mbstar')!='0'}catch(e){}const fitOK=()=>innerWidth>=1000&&innerHeight>=700,isFit=()=>FITM&&fitOK();
 let ROWS=[],MODE='d',T0=0,T1=0,FIRST=0,LAST=0,drag=null,pinch=null,noDrag=false,raf=0,SRC='',lastHv=null;const CHm={},TP=new Map();let EV={},BRK=[],EVT={};const STARS={},BASE=window.MB_BASE||'../data/';
 try{const m=localStorage.getItem('mbmode');if(m=='d'||m=='w'||m=='m')MODE=m}catch(e){}
 let VD=[],vfrac=.66,vdrag=null,vraf=0;const VS={d:600,w:400,h:380};try{const z=+localStorage.getItem('mbvs');if(z>=.2&&z<=.8)vfrac=z}catch(e){}
@@ -186,6 +186,8 @@ function fit(){const aw=el().clientWidth,fm=isFit(),m=Math.max(1,Math.floor(aw/2
 function layoutBtns(q){const m=Math.max(1,Math.floor(el().clientWidth/260)),fm=isFit();return '<span class=lay><span class=mu style="margin-right:6px">Bố cục:</span>'+[1,2,4].filter(c=>c<=m).map(c=>`<button class="${C==c&&!fm?'on':''}" onclick="MB.setC(${c})">${c}×${8/c}</button>`).join('')+(fitOK()?`<button class="${fm?'on':''}" onclick="MB.setFit()" title="Hiện cả 10 chart trong một màn hình">Vừa màn hình</button>`:'')+(q?'<button class=hq onclick="MB.hint()" title="Hướng dẫn">?</button>':'')+'</span>'}
 function setC(c){cols=c;FITM=false;try{localStorage.setItem('mbcols',c);localStorage.setItem('mbfit','0')}catch(e){}render()}
 function setFit(){FITM=!FITM;try{localStorage.setItem('mbfit',FITM?'1':'0')}catch(e){}render()}
+function markZ(){document.querySelectorAll('svg[data-m]').forEach(s=>{const c=s.closest('.card');if(c)c.classList.toggle('zon',s.dataset.m===ZA)})}
+function setStar(){STARON=!STARON;try{localStorage.setItem('mbstar',STARON?'1':'0')}catch(e){}hideStars();render()}
 function hint(){const h=document.getElementById('mbh');if(h)h.style.display=h.style.display=='none'?'block':'none'}
 /* Vừa màn hình: đo chiều cao thật rồi chia đều cho 3 hàng (VN-Index + 2 hàng sức mạnh) cho đến khi vừa khít màn hình */
 function fitScreen(){if(!isFit()||!el())return;for(let k=0;k<5;k++){const c=document.getElementById('mbc');if(!c)return;const d=(innerHeight-12)-(c.getBoundingClientRect().bottom+scrollY);if(d>=-1&&d<=6)break;const q=d/3;FIT.v=Math.max(100,FIT.v+q);FIT.b=Math.max(80,FIT.b+q);renderCharts();renderVN()}}
@@ -257,20 +259,20 @@ const ty=last.filter(Boolean).map(l=>Y(l.v));for(let v=0;v<=mx;v+=st){if(c.z&&Ma
 const ln=(v,lab)=>`<line x1=${L} x2=${W-R} y1=${Y(v).toFixed(1)} y2=${Y(v).toFixed(1)} stroke="var(--mu)" stroke-width=1.2 /><text x=${W-R+6} y=${(Y(v)+4).toFixed(1)} font-size=11 font-weight=700 fill="var(--tx)">${lab}</text>`;
 if(c.z)gg+=ln(c.z,c.z+'%');if(c.ref)gg+=ln(c.ref,c.ref);
 gg+=`<line x1=${L} x2=${W-R} y1=${H-B} y2=${H-B} stroke="var(--mu)"/>`;
-const N=W<500?2:5;for(let k=0;k<=N;k++){gg+=`<text x=${(L+ID*k/N).toFixed(1)} y=${H-B+16} text-anchor=${k==0?'start':k==N?'end':'middle'} font-size=11 fill="var(--mu)">${axLab(g,Math.round(u0+sp*k/N))}</text>`}
+const N=W<500?2:5;for(let k=0;k<=N;k++){gg+=`<text x=${(L+ID*k/N).toFixed(1)} y=${H-B+24} text-anchor=${k==0?'start':k==N?'end':'middle'} font-size=11 fill="var(--mu)">${axLab(g,Math.round(u0+sp*k/N))}</text>`}
 if(!isFit())gg+=`<text x=${L+IW/2} y=${H-5} text-anchor=middle font-size=12 fill="var(--tx)">Thời gian</text>`;
 let lines='';c.S.forEach((s,i)=>{const Pi=PW.filter(p=>p.v[i]!=null);if(!Pi.length)return;const cut=Pi.map((p,k)=>k==0||BRK.some(b=>Pi[k-1].rt<=b.a&&p.rt>=b.b));let d='';Pi.forEach((p,k)=>{d+=(cut[k]?'M':'L')+X(p.i).toFixed(1)+','+Y(p.v[i]).toFixed(1)});
 let area='';if(FX){let seg=[],ar='';const fl=()=>{if(seg.length>1)ar+='M'+seg[0][0]+','+(H-B)+' '+seg.map(q=>'L'+q[0]+','+q[1]).join(' ')+' L'+seg[seg.length-1][0]+','+(H-B)+'Z';seg=[]};Pi.forEach((p,k)=>{if(cut[k])fl();seg.push([X(p.i).toFixed(1),Y(p.v[i]).toFixed(1)])});fl();area=`<defs><linearGradient id="ag_${c.id}_${i}" x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color="${s.c}" stop-opacity=${c.S.length>1?.16:.34} /><stop offset=1 stop-color="${s.c}" stop-opacity=0 /></linearGradient></defs><path d="${ar}" fill="url(#ag_${c.id}_${i})"/>`}
 lines+=area+`<path d="${d}" fill=none stroke="${s.c}" stroke-width=2 ${FX?`style="filter:drop-shadow(0 0 5px ${s.c}99)" `:''}/>`;
 Pi.forEach((p,k)=>{if(cut[k]&&(k==Pi.length-1||cut[k+1]))lines+=`<circle cx=${X(p.i).toFixed(1)} cy=${Y(p.v[i]).toFixed(1)} r=2.6 fill="${s.c}"/>`})});
 gg+=`<g clip-path="url(#cp_${c.id})">${lines}</g>`;
-const evs=(EVT[c.id]||[]).filter(e=>e.t>=T0&&e.t<=T1).map(e=>({x:Xt(e.t),e})).sort((a,b)=>a.x-b.x),cls=[];evs.forEach(o=>{const k=cls[cls.length-1];if(k&&Math.abs(o.x-k.xs)<.5)k.items.push(o.e);else cls.push({xs:o.x,items:[o.e]})});
-{let pl=0,px=-1e9;STARS[c.id]=cls.map(k=>{const lv=k.xs-px<14?(pl+1)%3:0;pl=lv;px=k.xs;return{x:k.xs,lv,items:k.items}})}
-gg+=STARS[c.id].map((k,j)=>{const cy=H-B-10-k.lv*13,pts=Array.from({length:10},(_,q)=>{const r=q%2?3.4:8,a=-Math.PI/2+q*Math.PI/5;return(k.x+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1)}).join(' ');return`<g class=star data-k="${c.id}:${j}" style="cursor:pointer">${k.lv?`<line x1=${k.x.toFixed(1)} x2=${k.x.toFixed(1)} y1=${cy+6} y2=${H-B} stroke="#f59e0b" stroke-opacity=.55 stroke-dasharray="2 2" />`:''}<circle cx=${k.x.toFixed(1)} cy=${cy} r=12 fill=transparent /><polygon points="${pts}" fill="#f59e0b" stroke="var(--cd)" stroke-width=1 stroke-linejoin=round /></g>`}).join('');
+const evs=STARON?(EVT[c.id]||[]).filter(e=>e.t>=T0&&e.t<=T1).map(e=>({x:Xt(e.t),e})).sort((a,b)=>a.x-b.x):[],cls=[];evs.forEach(o=>{const k=cls[cls.length-1];if(k&&o.x-k.xe<12){k.items.push(o.e);k.xe=o.x;k.xs=(k.x0+o.x)/2}else cls.push({x0:o.x,xs:o.x,xe:o.x,items:[o.e]})});
+STARS[c.id]=cls.map(k=>({x:k.xs,lv:0,items:k.items}));
+gg+=STARS[c.id].map((k,j)=>{const cy=H-B+7,n=k.items.length,pts=Array.from({length:10},(_,q)=>{const r=q%2?2.5:5.8,a=-Math.PI/2+q*Math.PI/5;return(k.x+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1)}).join(' ');return`<g class=star data-k="${c.id}:${j}" style="cursor:pointer"><circle cx=${k.x.toFixed(1)} cy=${cy} r=10 fill=transparent /><polygon points="${pts}" fill="#f59e0b" stroke="var(--cd)" stroke-width=.6 stroke-linejoin=round />${n>1?`<text x=${(k.x+7.5).toFixed(1)} y=${cy+3.6} font-size=10 font-weight=700 fill="#f59e0b">${n}</text>`:''}</g>`}).join('');
 c.S.forEach((s,i)=>{if(!last[i])return;const y=Math.min(H-B,Math.max(T,Y(last[i].v)));gg+=`<line x1=${L} x2=${W-R} y1=${y.toFixed(1)} y2=${y.toFixed(1)} stroke="${s.c}" stroke-dasharray="4 3"/><rect x=${W-R+2} y=${(y-8).toFixed(1)} width=60 height=16 rx=3 fill="${s.c}"/><text x=${W-R+32} y=${(y+4).toFixed(1)} text-anchor=middle font-size=11 font-weight=700 fill="${PT}">${c.ref?(+last[i].v.toFixed(2)).toLocaleString('vi-VN'):fp(last[i].v)}</text>`});
 gg+=`<g id=hv_${c.id} style="display:none"><line y1=${T} y2=${H-B} stroke="var(--mu)" stroke-dasharray="3 3"/>${c.S.map(s=>`<circle r=4 fill="${s.c}" ${CS} />`).join('')}${c.S.map(s=>`<g class=hz style="display:none"><line class=hh stroke="${s.c}" stroke-dasharray="4 3" stroke-width=1.2 /><rect class=hr x=${W-R+2} width=60 height=16 rx=3 fill="${s.c}" /><text class=ht x=${W-R+32} text-anchor=middle font-size=11 font-weight=700 fill="${PT}"></text></g>`).join('')}</g>`;
 CHm[c.id]={c,g,P,X,Y,W,ID,H,u0,u1,uE};
-return`<div class=card>${head}<div class=cv><svg data-m=${c.id} viewBox="0 0 ${W} ${H}" style="cursor:grab"><defs><clipPath id=cp_${c.id}><rect x=${L} y=${T} width=${IW} height=${H-T-B} /></clipPath></defs>${gg}</svg><div class=tip id=tip_${c.id}></div><div class="tip stip" id=st_${c.id}></div></div></div>`}
+return`<div class="card${ZA==c.id?' zon':''}">${head}<div class=cv><svg data-m=${c.id} viewBox="0 0 ${W} ${H}" style="cursor:grab"><defs><clipPath id=cp_${c.id}><rect x=${L} y=${T} width=${IW} height=${H-T-B} /></clipPath></defs>${gg}</svg><div class=tip id=tip_${c.id}></div><div class="tip stip" id=st_${c.id}></div></div></div>`}
 /* VN-Index: nến ngày (trái) và nến tuần hoặc tháng (phải), đọc data/vnindex.csv */
 const fx=(v,n=2)=>v.toLocaleString('vi-VN',{minimumFractionDigits:n,maximumFractionDigits:n});
 const fvl=v=>v>=1e9?fx(v/1e9)+' tỷ':v>=1e6?fx(v/1e6)+'M':v>=1e3?fx(v/1e3,0)+'K':fx(v,0);
@@ -300,7 +302,7 @@ gg+=`<g id=hv_${id} style="display:none">${g!='d'?`<rect class=wh y=${T} height=
 const o=CHm[id]={v:k,g,D,byI:VCi[g],X,Y,W:Wd,ID:IDd,H:Hd,lo,hi,u0,u1,uE,bw};
 const nl=Math.max(1,Math.ceil((g=='d'?105:120)*7/Wd)),LH=isFit()?16:18;
 return`<div class=row><b>${title}</b></div><div class="mu vl" id=lg_${id} style="min-height:${nl*LH}px;line-height:${LH}px;margin:${isFit()?2:4}px 0 2px">${lgV(o,lastC)}</div><div class="mu vl" id=ls_${id} style="min-height:${Math.max(1,Math.ceil(540/Wd))*LH}px;line-height:${LH}px;margin:0 0 2px">${lgS(o,lastC)}</div><div class=cv><svg data-m=${id} viewBox="0 0 ${Wd} ${Hd}" style="cursor:grab"><defs><clipPath id=cp_${id}><rect x=${L} y=${T} width=${IWd} height=${Hd-T-B} /></clipPath></defs>${gg}</svg></div>`}
-function renderVN(){const box=document.getElementById('mbv');if(!box||!VD.length||!AX.d)return;fitV();box.querySelector('.vd').innerHTML=drawV('d');box.querySelector('.vw').innerHTML=drawV('w')}
+function renderVN(){const box=document.getElementById('mbv');if(!box||!VD.length||!AX.d)return;fitV();box.querySelector('.vd').innerHTML=drawV('d');box.querySelector('.vw').innerHTML=drawV('w');markZ()}
 function renderAll(){renderCharts();renderVN()}
 function showV(o,ti){const hv=document.getElementById('hv_vn'+o.v),lg=document.getElementById('lg_vn'+o.v);if(!hv)return;
 const i=slotOf(o.g,ti);if(i<o.u0-.5||i>o.uE){hv.style.display='none';dimT('vn'+o.v,[]);return}
@@ -321,11 +323,11 @@ window.addEventListener('pointermove',e=>{if(!vdrag)return;vfrac=Math.max(.2,Mat
 document.addEventListener('dblclick',e=>{if(e.target.closest&&e.target.closest('#vsp')){vfrac=.66;try{localStorage.setItem('mbvs',vfrac)}catch(_){}renderVN()}});
 document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.sm');if(!s||!el())return;const[k,q]=s.dataset.k.split(':');SMAon[k][+q]=SMAon[k][+q]?0:1;try{localStorage.setItem('mbsma',JSON.stringify(SMAon))}catch(_){}renderVN()});
 function renderCharts(){const e=document.getElementById('mbc');if(!e||!AX.d)return;fit();e.style.setProperty('--cols',C);e.style.maxWidth=C==1?'1400px':'none';e.innerHTML=CHARTS.map(draw).join('')}
-function hintHTML(co){return 'D: mỗi nến/điểm là 1 phiên · W: 1 tuần · M: 1 tháng. '+(co?'Hai ngón để zoom, vuốt ngang để kéo, chạm giữ để hiện đường dóng, chạm ra ngoài để tắt.':'Lăn chuột trên biểu đồ để dãn/co, giữ chuột trái và kéo để xem trước/sau.')+' ★ là sự kiện (mẫu số đổi, thay đổi cách cập nhật…), '+(co?'chạm':'rê chuột')+' vào sao để xem.'+(VD.length&&el().clientWidth>=720?' Kéo thanh giữa hai chart VN-Index để mở rộng chart này hay chart kia, nhấp đúp vào thanh để về mặc định.':'')}
+function hintHTML(co){return 'D: mỗi nến/điểm là 1 phiên · W: 1 tuần · M: 1 tháng. '+(co?'Hai ngón để zoom, vuốt ngang để kéo, chạm giữ để hiện đường dóng, chạm ra ngoài để tắt.':'Bấm vào một biểu đồ rồi lăn chuột để dãn/co (rời chuột ra ngoài hoặc bấm Esc là tắt, chưa bấm thì lăn chuột cuộn trang bình thường), giữ chuột trái và kéo để xem trước/sau.')+' ★ nằm sát trục thời gian là sự kiện (mẫu số đổi, thay đổi cách cập nhật…), số bên cạnh là số sự kiện gần nhau; '+(co?'chạm':'rê chuột')+' vào sao để xem, nút ★ Sự kiện để ẩn hoặc hiện.'+(VD.length&&el().clientWidth>=720?' Kéo thanh giữa hai chart VN-Index để mở rộng chart này hay chart kia, nhấp đúp vào thanh để về mặc định.':'')}
 function render(){const e=el();if(!e)return;
 if(!ROWS.length||!AX.d){e.classList.remove('fitm');e.innerHTML=`<h2>Sức mạnh thị trường</h2><div class=card><div class=mu>Chưa có dữ liệu thị trường.</div></div>`;return}
 const fm=isFit();e.classList.toggle('fitm',fm);fit();const last=ROWS[ROWS.length-1],age=Math.round((Date.parse(today())-Date.parse(last.date))/864e5),co=matchMedia('(pointer:coarse)').matches;
-const btns=[['D','d','Mỗi nến hoặc điểm là 1 phiên'],['W','w','Mỗi nến hoặc điểm là 1 tuần'],['M','m','Mỗi nến hoặc điểm là 1 tháng']].map(([l,v,tt])=>`<button class="${MODE==v?'on':''}" title="${tt}" onclick="MB.setR('${v}')">${l}</button>`).join('');
+const btns=[['D','d','Mỗi nến hoặc điểm là 1 phiên'],['W','w','Mỗi nến hoặc điểm là 1 tuần'],['M','m','Mỗi nến hoặc điểm là 1 tháng']].map(([l,v,tt])=>`<button class="${MODE==v?'on':''}" title="${tt}" onclick="MB.setR('${v}')">${l}</button>`).join('')+`<button class="${STARON?'on':''}" title="Hiện hoặc ẩn các ngôi sao sự kiện" style="margin-left:10px" onclick="MB.setStar()">★ Sự kiện</button>`;
 const top=fm?`<div class="rg card fitbar"><b class=ttl>Sức mạnh thị trường</b><span class=mu style="margin:0 14px 0 10px">Dữ liệu đến ${fd(last.date,1)} · ${esc2(SRC)}</span>${btns}${age>5?`<span class=dn style="margin-left:10px"><b>Dữ liệu đã cũ ${age} ngày</b></span> <span class=mu style="margin-left:6px">xem tab Actions trên GitHub</span>`:''}${layoutBtns(1)}<div id=mbh class="card hintpop" style="display:none">${hintHTML(co)}</div></div>`
 :'<h2>Sức mạnh thị trường</h2><div class=mu style="margin-bottom:12px">Dữ liệu đến '+fd(last.date,1)+' · '+esc2(SRC)+'</div>'+(age>5?`<div class="card" style="border-color:var(--dn)"><span class=dn><b>Dữ liệu đã cũ ${age} ngày.</b></span> <span class=mu>Vào tab Actions của repo trên GitHub xem lần chạy gần nhất có báo lỗi không.</span></div>`:'')+'<div class="rg card">'+btns+layoutBtns()+'</div><div class="mu hint">'+hintHTML(co)+'</div>';
 e.innerHTML=top+(VD.length?'<div id=mbv><div class="card vc vd"></div><div class=vsp id=vsp title="Kéo để mở rộng chart này hay chart kia, nhấp đúp để về mặc định"></div><div class="card vc vw"></div></div>':'')+'<div id=mbc></div>';renderCharts();renderVN();fitScreen()}
@@ -342,7 +344,7 @@ let hold=null,hp=null,locked=false,pinned=false;
 function hideStars(){document.querySelectorAll('.stip').forEach(x=>x.style.display='none')}
 function showStar(k){const [id,j]=k.split(':'),s=(STARS[id]||[])[+j],tp=document.getElementById('st_'+id),svg=document.querySelector('svg[data-m='+id+']');if(!s||!tp||!svg)return;hide();const r=svg.getBoundingClientRect();
 tp.innerHTML=s.items.map(e=>`<div><b>${esc2(e.lab||fd(e.date,1))}</b> · ${esc2(e.note)}</div>`).join('');tp.style.display='block';const tw=tp.offsetWidth,th=tp.offsetHeight,px=s.x/W*r.width;
-tp.style.left=Math.max(0,Math.min(px-tw/2,r.width-tw))+'px';tp.style.top=Math.max(0,(H-B-10-(s.lv||0)*13)/H*r.height-th-14)+'px'}
+tp.style.left=Math.max(0,Math.min(px-tw/2,r.width-tw))+'px';tp.style.top=Math.max(0,(H-B+7)/H*r.height-th-14)+'px'}
 const svgOf=e=>e.target.closest&&e.target.closest('svg[data-m]');
 function track(e,s){const o=CHm[s.dataset.m];if(!o)return;const r=s.getBoundingClientRect(),xv=(e.clientX-r.left)/r.width*o.W,u=o.u0+(xv-L)/o.ID*(o.u1-o.u0);
 if(xv<L||xv>o.W-R){hide();return}
@@ -351,7 +353,7 @@ const tc=snapT(o,u);Object.values(CHm).forEach(q=>showAt(q,tc,q===o?1e9:TOLS[q.g
 function pinchStart(){const pts=[...TP.values()],a=pts[0],b=pts[1],o=a&&CHm[a.s.dataset.m];clearTimeout(hold);hold=null;locked=false;pinned=false;drag=null;if(!o||!b){pinch=null;return}
 const u0=U(MODE,T0),u1=U(MODE,T1),r=a.s.getBoundingClientRect(),mx=(a.x+b.x)/2,fr=Math.max(0,Math.min(1,((mx-r.left)/r.width*o.W-L)/o.ID));
 pinch={g:MODE,W:o.W,ID:o.ID,r,u0,u1,d0:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),ua:u0+fr*(u1-u0)};hide()}
-document.addEventListener('wheel',e=>{if(!el())return;const s=svgOf(e);if(!s)return;const o=CHm[s.dataset.m];if(!o)return;e.preventDefault();
+document.addEventListener('wheel',e=>{if(!el())return;const s=svgOf(e);if(!s||s.dataset.m!==ZA)return;const o=CHm[s.dataset.m];if(!o)return;e.preventDefault();
 let dx=e.deltaX,dy=e.deltaY;if(e.deltaMode==1){dx*=16;dy*=16}else if(e.deltaMode==2){dx*=400;dy*=400}
 const g=MODE,u0=U(g,T0),u1=U(g,T1),r=s.getBoundingClientRect();lastHv={clientX:e.clientX,clientY:e.clientY,m:s.dataset.m};
 if(Math.abs(dx)>Math.abs(dy)&&!e.ctrlKey){const du=dx/r.width*o.W/o.ID*(u1-u0);applyU(g,u0+du,u1+du,null)}
@@ -359,19 +361,20 @@ else{const fr=Math.max(0,Math.min(1,((e.clientX-r.left)/r.width*o.W-L)/o.ID)),f=
 document.addEventListener('pointermove',e=>{if(!el())return;
 if(e.pointerType=='touch'){if(hold&&hp&&Math.hypot(e.clientX-hp.x,e.clientY-hp.y)>10){clearTimeout(hold);hold=null}
 if(locked){const s=svgOf(e)||hp.s;track(e,s)}return}
-if(drag||pinch)return;const sr=e.target.closest&&e.target.closest('.star');if(sr){showStar(sr.dataset.k);return}hideStars();const s=svgOf(e);if(!s){hide();lastHv=null;return}lastHv={clientX:e.clientX,clientY:e.clientY,m:s.dataset.m};track(e,s)});
+if(drag||pinch)return;{const s0=svgOf(e);if(ZA&&(!s0||s0.dataset.m!==ZA)){ZA=null;markZ()}}const sr=e.target.closest&&e.target.closest('.star');if(sr){showStar(sr.dataset.k);return}hideStars();const s=svgOf(e);if(!s){hide();lastHv=null;return}lastHv={clientX:e.clientX,clientY:e.clientY,m:s.dataset.m};track(e,s)});
 document.addEventListener('pointerdown',e=>{if(!el())return;const s=svgOf(e);
 if(e.pointerType=='touch'){const sr=e.target.closest&&e.target.closest('.star');if(sr){clearTimeout(hold);hold=null;pinned=false;showStar(sr.dataset.k);return}hideStars();if(!s){if(pinned){hide();pinned=false}return}
 try{e.target.releasePointerCapture(e.pointerId)}catch(_){}
 TP.set(e.pointerId,{x:e.clientX,y:e.clientY,s});if(TP.size>=2){noDrag=true;pinchStart();return}
 hp={x:e.clientX,y:e.clientY,s};clearTimeout(hold);hold=setTimeout(()=>{hold=null;locked=true;pinned=true;drag=null;track({clientX:hp.x,clientY:hp.y},hp.s);if(navigator.vibrate)try{navigator.vibrate(12)}catch(_){}},380)}
-if(e.button>0||!s||noDrag)return;const oc=CHm[s.dataset.m];if(!oc)return;drag={x:e.clientX,g:MODE,u0:U(MODE,T0),u1:U(MODE,T1),w:s.getBoundingClientRect().width,W:oc.W,ID:oc.ID};if(e.pointerType!='touch')hide()});
+if(e.pointerType!='touch'&&!s&&ZA){ZA=null;markZ()}if(e.button>0||!s||noDrag)return;const oc=CHm[s.dataset.m];if(!oc)return;if(e.pointerType!='touch'&&ZA!==s.dataset.m){ZA=s.dataset.m;markZ()}drag={x:e.clientX,g:MODE,u0:U(MODE,T0),u1:U(MODE,T1),w:s.getBoundingClientRect().width,W:oc.W,ID:oc.ID};if(e.pointerType!='touch')hide()});
 window.addEventListener('pointermove',e=>{if(!el())return;const q=TP.get(e.pointerId);if(q){q.x=e.clientX;q.y=e.clientY}
 if(pinch&&TP.size>=2){const[a,b]=[...TP.values()],d=Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),mx=(a.x+b.x)/2,fr=Math.max(0,Math.min(1,((mx-pinch.r.left)/pinch.r.width*pinch.W-L)/pinch.ID)),nsp=(pinch.u1-pinch.u0)*pinch.d0/d,nu0=pinch.ua-fr*nsp;applyU(pinch.g,nu0,nu0+nsp,pinch.ua);return}
 if(!drag)return;if(e.pointerType=='touch'&&pinned&&Math.abs(e.clientX-drag.x)>8){hide();pinned=false}
 const du=-((e.clientX-drag.x)/drag.w*drag.W)/drag.ID*(drag.u1-drag.u0);applyU(drag.g,drag.u0+du,drag.u1+du,null)});
 ['pointerup','pointercancel'].forEach(n=>window.addEventListener(n,e=>{TP.delete(e.pointerId);if(TP.size<2)pinch=null;if(!TP.size)noDrag=false;drag=null;clearTimeout(hold);hold=null;locked=false}));
 document.addEventListener('touchmove',e=>{if((locked||pinch)&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&ZA){ZA=null;markZ()}});document.documentElement.addEventListener('mouseleave',()=>{if(ZA){ZA=null;markZ()}});
 document.addEventListener('contextmenu',e=>{if(el()&&svgOf(e))e.preventDefault()});
 let rzT=0;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{const e=el();if(e&&ROWS.length&&!drag&&!pinch)render()},60)});
 document.addEventListener('click',e=>{const h=document.getElementById('mbh');if(h&&h.style.display!='none'&&!e.target.closest('#mbh,.hq'))h.style.display='none'});
@@ -385,7 +388,7 @@ let ok=false;try{const r0=await fetch(BASE+'events.json?t='+Date.now(),{cache:'n
 try{const r=await fetch(BASE+'breadth.csv?t='+Date.now(),{cache:'no-store'});if(r.ok){const c=check(await r.text());if(c.rows){setRows(c.rows,'GitHub tự cập nhật');ok=true}}}catch(err){}
 try{const rv=await fetch(BASE+'vnindex.csv?t='+Date.now(),{cache:'no-store'});if(rv.ok){const D=parseV(await rv.text());if(D.length>20)setV(D)}}catch(err){}
 if(!el())return;if(!ok&&!ROWS.length){el().innerHTML='<h2>Sức mạnh thị trường</h2><div class=card><b>Không tải được dữ liệu thị trường.</b><p class=mu>Kiểm tra repo có file data/breadth.csv rồi thử lại.</p><button class="b g" onclick="MB.mount()">Thử lại</button></div>';return}prep();render()}
-return{mount,setR,setC,setFit,hint}})();
+return{mount,setR,setC,setFit,hint,setStar}})();
 
 /* ===== Lọc cổ phiếu: gần đỉnh 52 tuần / 3 tháng, mỗi phiên một file trong data/screener ===== */
 const SC=(()=>{
