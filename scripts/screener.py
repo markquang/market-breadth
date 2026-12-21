@@ -3,8 +3,10 @@
 
 Bộ lọc (giống TradingView, thị trường Việt Nam):
   - Khối lượng hôm nay > 50.000
-  - "High, 52W above Price by 0% to 5%"  -> bảng h52
-  - "High, 3M above Price by 0% to 5%"   -> bảng h3m
+  - "High, 52W above Price by 0% to 10%" -> bảng h52
+  - "High, 3M above Price by 0% to 10%"  -> bảng h3m
+Mỗi dòng có thêm "g" = đỉnh cao hơn giá bao nhiêu %, để trang web lọc ra 0-5% hoặc 0-10%.
+(File các phiên cũ chỉ lưu 0-5% và không có "g".)
 
 Kết quả: data/screener/YYYY-MM-DD.json (mỗi ngày một file, chạy lại cùng ngày thì ghi đè) và data/screener/index.json.
 
@@ -19,7 +21,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from update import post, num, ROOT, CFG  # dùng lại cách gọi TradingView của update.py
 
 OUT = os.path.join(ROOT, "data", "screener")
-NEAR = 5            # đỉnh cao hơn giá tối đa 5%
+NEAR = 10           # đỉnh cao hơn giá tối đa 10% (trang web lọc tiếp ra 0-5% nếu cần)
+NEAR_SMALL = 5      # mức nhỏ, dùng để đối chiếu và để so sánh với các phiên cũ
 VOL_MIN = 50_000    # khối lượng hôm nay phải lớn hơn mức này
 # Tên cột của bộ lọc TradingView. Nếu TradingView đổi tên, chỉ cần sửa ở đây.
 BASE = ["name", "exchange", "type", "typespecs", "close", "volume", "change", "sector"]
@@ -60,8 +63,8 @@ def pct(v):
     return round(float(v), 2) if num(v) else None
 
 
-def row(r):
-    return {"s": str(r["name"]).upper(), "p": money(r["close"]), "c": pct(r["change"]), "v": int(r["volume"]),
+def row(r, hi):
+    return {"s": str(r["name"]).upper(), "p": money(r["close"]), "g": round(gap(r, hi), 2), "c": pct(r["change"]), "v": int(r["volume"]),
             "m1": pct(r["Perf.1M"]), "m3": pct(r["Perf.3M"]), "m6": pct(r["Perf.6M"]), "y": pct(r["Perf.Y"]),
             "sec": r["sector"] or None}
 
@@ -88,7 +91,10 @@ def order(rows):
 
 
 def signature(d):
-    return [[(x["s"], x["p"], x["v"]) for x in d["h52"]], [(x["s"], x["p"], x["v"]) for x in d["h3m"]]]
+    """So sánh chỉ phần 0-5% để file cũ (không có "g") và file mới so sánh được với nhau."""
+    def part(rows):
+        return [(x["s"], x["p"], x["v"]) for x in rows if x.get("g") is None or x["g"] <= NEAR_SMALL + 1e-9]
+    return [part(d["h52"]), part(d["h3m"])]
 
 
 def latest_before(day):
@@ -122,20 +128,21 @@ def main():
     if len(uni) < 500:
         sys.exit(f"Chỉ lọc được {len(uni)} cổ phiếu, quá ít, có thể TradingView đã đổi dữ liệu. Dừng để không ghi số sai.")
     h52, h3m = pick(uni, "price_52_week_high"), pick(uni, "High.3M")
+    n5 = (len(pick(uni, "price_52_week_high", NEAR_SMALL)), len(pick(uni, "High.3M", NEAR_SMALL)))
     print(f"{today}: {len(uni)} cổ phiếu ({sum(1 for r in uni if 'common' in (r['typespecs'] or []))} cổ phiếu thường). "
-          f"Gần đỉnh 52 tuần: {len(h52)} mã, gần đỉnh 3 tháng: {len(h3m)} mã.")
+          f"Gần đỉnh 52 tuần: {len(h52)} mã (0-5%: {n5[0]}), gần đỉnh 3 tháng: {len(h3m)} mã (0-5%: {n5[1]}).")
     if dry:
         print("Đối chiếu với bộ lọc TradingView của bạn (hôm 09/12 là 11 mã cho 52 tuần và 31 mã cho 3 tháng):")
-        print(f"  Cách tính chính (đỉnh cao hơn GIÁ 0-5%):  52 tuần {len(h52)} mã, 3 tháng {len(h3m)} mã")
+        print(f"  Cách tính chính (đỉnh cao hơn GIÁ 0-5%):  52 tuần {n5[0]} mã, 3 tháng {n5[1]} mã  (0-10%: {len(h52)} và {len(h3m)} mã)")
         print(f"  Cách tính phụ (đỉnh cao hơn ĐỈNH 0-5%):   52 tuần {len(pick(uni, 'price_52_week_high', NEAR, 'high'))} mã, "
               f"3 tháng {len(pick(uni, 'High.3M', NEAR, 'high'))} mã")
         print("  52 tuần:", " ".join(sorted(str(r["name"]) for r in h52)))
         print("  3 tháng:", " ".join(sorted(str(r["name"]) for r in h3m)))
-        print("  Mẫu một dòng:", row(h52[0]) if h52 else "(rỗng)")
+        print("  Mẫu một dòng:", row(h52[0], "price_52_week_high") if h52 else "(rỗng)")
         print("  Nhóm ngành gặp:", sorted({str(r["sector"]) for r in uni if r["sector"]}))
         print("Chế độ thử, không ghi file."); return
     data = {"date": today.isoformat(), "near": NEAR, "vol": VOL_MIN,
-            "h52": order([row(r) for r in h52]), "h3m": order([row(r) for r in h3m])}
+            "h52": order([row(r, "price_52_week_high") for r in h52]), "h3m": order([row(r, "High.3M") for r in h3m])}
     prev = latest_before(today.isoformat())
     if prev and signature(prev) == signature(data) and not force:
         print(f"Dữ liệu y hệt phiên {prev['date']} (ngày nghỉ lễ), bỏ qua."); return
