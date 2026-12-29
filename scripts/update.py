@@ -75,8 +75,72 @@ def num(*v):
     return all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in v)
 
 
+def _rank(r):
+    """Càng nhỏ càng được giữ: bản có giá > bản không có giá; sàn HOSE (sàn mới) > sàn khác; khối lượng lớn hơn."""
+    ok = num(r["close"]) and r["close"] > 0
+    return (0 if ok else 1, 0 if r["exchange"] == "HOSE" else 1, -(r["volume"] if num(r["volume"]) else 0))
+
+
+def dedupe_stocks(rows, exchanges):
+    """Cổ phiếu (type=stock, thuộc các sàn trong config), mỗi mã chỉ một dòng.
+
+    Từ 28/12/2026 toàn bộ mã HNX chuyển sang HOSE. Một thời gian TradingView trả cả bản HNX cũ (đứng yên ở giá phiên
+    23/12) lẫn bản HOSE mới cho cùng một mã. Giữ bản HOSE; mã nào chỉ có một bản thì giữ nguyên bản đó."""
+    groups, order = {}, []
+    for r in rows:
+        if r["type"] != "stock" or r["exchange"] not in exchanges:
+            continue
+        if not r["name"]:
+            order.append(r)
+            continue
+        k = str(r["name"]).upper()
+        if k not in groups:
+            groups[k] = []
+            order.append(k)
+        groups[k].append(r)
+    out = []
+    for k in order:
+        if isinstance(k, dict):
+            out.append(k)
+            continue
+        g = groups[k]
+        best = min(g, key=_rank)
+        if len(g) > 1 and "common" not in (best["typespecs"] or []) and any("common" in (x["typespecs"] or []) for x in g):
+            best = dict(best, typespecs=list(best["typespecs"] or []) + ["common"])
+        out.append(best)
+    return out
+
+
+def diagnose(rows, exchanges, today):
+    """Số liệu chẩn đoán ghi vào data/diag.json: bao nhiêu mã bị trùng, bao nhiêu mã chỉ còn bản HNX."""
+    allst = [r for r in rows if r["type"] == "stock" and r["exchange"] in exchanges]
+    kept = dedupe_stocks(rows, exchanges)
+    by, kept_by = {}, {}
+    for r in allst:
+        by[r["exchange"]] = by.get(r["exchange"], 0) + 1
+    for r in kept:
+        kept_by[r["exchange"]] = kept_by.get(r["exchange"], 0) + 1
+    groups = {}
+    for r in allst:
+        if r["name"]:
+            groups.setdefault(str(r["name"]).upper(), []).append(r)
+    dups = []
+    for k in sorted(groups):
+        g = groups[k]
+        if len(g) < 2:
+            continue
+        best = min(g, key=_rank)
+        others = [x for x in g if x is not best]
+        dups.append({"s": k, "k": best["exchange"], "pk": best["close"], "d": [x["exchange"] for x in others],
+                     "pd": [x["close"] for x in others]})
+    hnx_only = sorted(str(r["name"]).upper() for r in kept if r["exchange"] == "HNX" and r["name"])
+    return {"date": today, "rows": len(allst), "unique": len(kept), "dup_tickers": len(dups),
+            "rows_by_exchange": dict(sorted(by.items())), "kept_by_exchange": dict(sorted(kept_by.items())),
+            "hnx_only_count": len(hnx_only), "hnx_only": hnx_only[:600], "dups": dups[:600]}
+
+
 def count(rows, exchanges, near=NEAR):
-    st = [r for r in rows if r["type"] == "stock" and "common" in (r["typespecs"] or []) and r["exchange"] in exchanges]
+    st = [r for r in dedupe_stocks(rows, exchanges) if "common" in (r["typespecs"] or [])]
     out = dict(ma20=0, ma50=0, ma200=0, high=0, low=0)
     for r in st:
         for k, f in (("ma20", "SMA20"), ("ma50", "SMA50"), ("ma200", "SMA200")):
@@ -121,6 +185,9 @@ def main():
     total = len(st) if cfg["total"] == "auto" else int(cfg["total"])
     sig = [round(sum(r["close"] for r in st if num(r["close"])), 2), round(sum(r["volume"] for r in st if num(r["volume"])))]
     print(f"{today}: {len(st)} cổ phiếu thường lọc được (mẫu số dùng: {total}) ->", out)
+    dg = diagnose(rows, cfg["exchanges"], today.isoformat())
+    print(f"Gộp mã trùng: {dg['rows']} dòng -> {dg['unique']} mã ({dg['dup_tickers']} mã có 2 bản, giữ bản HOSE). "
+          f"Dòng theo sàn: {dg['rows_by_exchange']}. Mã chỉ còn bản HNX (chưa có bản HOSE): {dg['hnx_only_count']}.")
     if dry:
         print("Đối chiếu nhiều ngưỡng (để so với bộ lọc TradingView có sẵn 0-10% và 0-20%):")
         for n in (0.10, 0.15, 0.20):
@@ -131,6 +198,8 @@ def main():
         print("Thử lấy nhóm chỉ số:")
         group_count(st)
         print("Chế độ thử, không ghi file. So các số trên với bộ lọc TradingView của bạn."); return
+    with open(os.path.join(ROOT, "data", "diag.json"), "w", encoding="utf-8") as f:
+        json.dump(dg, f, ensure_ascii=False, separators=(",", ":"))
     if only_prices:
         pr = prices_of(st)
         with open(PRICES, "w", encoding="utf-8") as f:

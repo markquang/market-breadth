@@ -18,7 +18,7 @@ import json, os, re, sys, urllib.error, datetime as dt
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from update import post, num, ROOT, CFG  # dùng lại cách gọi TradingView của update.py
+from update import post, num, ROOT, CFG, dedupe_stocks  # dùng lại cách gọi TradingView và cách gộp mã trùng của update.py
 
 OUT = os.path.join(ROOT, "data", "screener")
 NEAR = 10           # đỉnh cao hơn giá tối đa 10% (trang web lọc tiếp ra 0-5% nếu cần)
@@ -124,7 +124,7 @@ def main():
     if today.weekday() >= 5 and not force and not dry and not given:
         print("Cuối tuần, bỏ qua."); return
     rows = fetch()
-    uni = [r for r in rows if r["type"] == "stock" and r["exchange"] in cfg["exchanges"]]
+    uni = dedupe_stocks(rows, cfg["exchanges"])  # mỗi mã một dòng, ưu tiên bản HOSE (mã HNX chuyển sàn từ 28/12/2026)
     if len(uni) < 500:
         sys.exit(f"Chỉ lọc được {len(uni)} cổ phiếu, quá ít, có thể TradingView đã đổi dữ liệu. Dừng để không ghi số sai.")
     h52, h3m = pick(uni, "price_52_week_high"), pick(uni, "High.3M")
