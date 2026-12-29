@@ -11,13 +11,14 @@ import csv, json, os, re, sys, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CSV, STATE, CFG, PRICES = (os.path.join(ROOT, p) for p in ("data/breadth.csv", "data/state.json", "config.json", "data/prices.json"))
+CSV, STATE, CFG, PRICES, MA, VNI = (os.path.join(ROOT, p) for p in (
+    "data/breadth.csv", "data/state.json", "config.json", "data/prices.json", "data/ma.json", "data/vnindex.csv"))
 NEAR = 0.15  # ngưỡng "gần đỉnh/gần đáy" = 15%
 # grp, grp_n: nhóm Bluechip+Midcap+Smallcap (VN30 + VNMIDCAP + VNSMALLCAP) có giá trên MA200 / số mã của nhóm
 FIELDS = ["date", "ma20", "ma50", "ma200", "high", "low", "total", "grp", "grp_n"]
 # Tên cột của bộ lọc TradingView. Nếu TradingView đổi tên, chỉ cần sửa ở đây.
 COLS = ["name", "exchange", "type", "typespecs", "close", "high", "low",
-        "SMA20", "SMA50", "SMA200", "price_52_week_high", "price_52_week_low", "volume"]
+        "SMA10", "SMA20", "SMA50", "SMA200", "price_52_week_high", "price_52_week_low", "volume"]
 
 
 def post(body):
@@ -164,6 +165,22 @@ def prices_of(st):
     return out
 
 
+def write_ma(st, day):
+    """data/ma.json cho bảng "Việc cần làm hôm nay" của nhật ký trading.
+
+    ma: mã -> [MA10, MA20]; days: các phiên gần nhất (để đếm số phiên đã giữ); old: mã TradingView chỉ còn bản HNX, giá cũ."""
+    ma = {str(r["name"]).upper(): [round(r[k], 2) if num(r[k]) else None for k in ("SMA10", "SMA20")]
+          for r in st if r["name"] and (num(r["SMA10"]) or num(r["SMA20"]))}
+    days = {day}
+    for path in (CSV, VNI):
+        if os.path.exists(path):
+            days |= {r["date"] for r in csv.DictReader(open(path)) if r["date"] <= day}
+    old = sorted(str(r["name"]).upper() for r in st if r["exchange"] == "HNX" and r["name"])
+    with open(MA, "w", encoding="utf-8") as f:
+        json.dump({"date": day, "days": sorted(days)[-250:], "old": old, "ma": dict(sorted(ma.items()))}, f, separators=(",", ":"))
+    print(f"Đã ghi MA10, MA20 của {len(ma)} mã vào", MA)
+
+
 def main():
     dry, force, only_prices = "--dry" in sys.argv, "--force" in sys.argv, "--prices" in sys.argv
     cfg = json.load(open(CFG))
@@ -204,9 +221,12 @@ def main():
         pr = prices_of(st)
         with open(PRICES, "w", encoding="utf-8") as f:
             json.dump({"date": today.isoformat(), "prices": dict(sorted(pr.items()))}, f, separators=(",", ":"))
+        write_ma(st, today.isoformat())
         print(f"Đã ghi {len(pr)} giá đóng cửa vào", PRICES, "(không đụng breadth.csv)"); return
     state = json.load(open(STATE)) if os.path.exists(STATE) else {}
     if state.get("sig") == sig and not force:
+        if not os.path.exists(MA) and state.get("date"):  # lần đầu có tính năng này: dữ liệu vẫn là của phiên đã lưu
+            write_ma(st, state["date"])
         print("Dữ liệu y hệt phiên trước (ngày nghỉ lễ), bỏ qua."); return
     data = {}
     for r in csv.DictReader(open(CSV)):
@@ -222,6 +242,7 @@ def main():
     pr = prices_of(st)
     with open(PRICES, "w", encoding="utf-8") as f:
         json.dump({"date": today.isoformat(), "prices": dict(sorted(pr.items()))}, f, separators=(",", ":"))
+    write_ma(st, today.isoformat())
     json.dump({"sig": sig, "date": today.isoformat()}, open(STATE, "w"))
     print("Đã ghi", CSV, "và", PRICES)
 
