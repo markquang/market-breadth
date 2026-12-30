@@ -6,13 +6,16 @@ nên số liệu đồng nhất với biểu đồ TradingView.
 
 Chạy thử, không ghi file:   python scripts/vnindex.py --dry
 Gắn ngày thủ công:          python scripts/vnindex.py --date 2026-12-10   (hoặc biến môi trường UPDATE_DATE)
+Sau khi ghi nến, chấm điểm RS của VN-Index (mạnh hơn bao nhiêu % cổ phiếu, 1-99) và lưu vào data/rs_vni.csv.
 Ép chạy khi phiên chưa đóng hoặc nến nhảy bất thường: python scripts/vnindex.py --force
 """
-import csv, json, os, sys, time, urllib.error, urllib.request, datetime as dt
+import calendar, csv, json, os, sys, time, urllib.error, urllib.request, datetime as dt
 from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data", "vnindex.csv")
+RS_IN, RS_OUT = os.path.join(ROOT, "data", "rs.json"), os.path.join(ROOT, "data", "rs_vni.csv")
+RS_W = ((3, 40), (6, 30), (12, 30))   # (số tháng, trọng số), giống cách chấm RS cổ phiếu trong screener.py
 FIELDS = ["date", "open", "high", "low", "close", "volume"]
 VN = ZoneInfo("Asia/Ho_Chi_Minh")
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
@@ -177,6 +180,45 @@ def plan(data, tv, today, wait_close=False, force=False):
     return [], warns, data
 
 
+# ---------- RS của VN-Index ----------
+def months_back(d, m):
+    y, k = divmod(d.year * 12 + d.month - 1 - m, 12)
+    return dt.date(y, k + 1, min(d.day, calendar.monthrange(y, k + 1)[1]))
+
+
+def index_score(data, day):
+    """Mức tăng giảm 3/6/12 tháng của VN-Index tính theo trọng số RS. Thiếu lịch sử thì trả về None."""
+    days, d, s = sorted(data), dt.date.fromisoformat(day), 0
+    for m, w in RS_W:
+        base = [x for x in days if x <= months_back(d, m).isoformat()]
+        if not base:
+            return None
+        s += (float(data[day]["close"]) / float(data[base[-1]]["close"]) - 1) * 100 * w
+    return s / 100
+
+
+def save_rs(dry=False):
+    """Chỉ chấm khi điểm RS cổ phiếu (data/rs.json) và nến VN-Index là của cùng một phiên đã đóng cửa."""
+    if not os.path.exists(RS_IN):
+        print("RS VN-Index: chưa có data/rs.json, bỏ qua."); return
+    j, data = json.load(open(RS_IN, encoding="utf-8")), read_csv(OUT)
+    day = j["date"]
+    if day not in data:
+        print(f"RS VN-Index: chưa có nến đóng cửa ngày {day}, bỏ qua."); return
+    mine = index_score(data, day)
+    allv = [sum(v[i + 1] * w for i, (_, w) in enumerate(RS_W)) / 100 for v in j["rs"].values() if isnum(*v[1:4])]
+    if mine is None or len(allv) < 300:
+        print("RS VN-Index: không đủ số liệu, bỏ qua."); return
+    rs = max(1, min(99, int(100 * sum(x < mine for x in allv) / len(allv) + 0.5)))
+    print(f"{'(thử) ' if dry else ''}RS VN-Index {day}: {rs} (so với {len(allv)} cổ phiếu, điểm {mine:.2f}).")
+    if dry:
+        return
+    rows = {r["date"]: r["rs"] for r in csv.DictReader(open(RS_OUT, encoding="utf-8"))} if os.path.exists(RS_OUT) else {}
+    rows[day] = str(rs)
+    with open(RS_OUT, "w", newline="", encoding="utf-8") as f:
+        f.write("date,rs\n" + "".join(f"{d},{rows[d]}\n" for d in sorted(rows)))
+
+
 def main():
     argv = sys.argv[1:]
     dry, force = "--dry" in argv, "--force" in argv
@@ -219,4 +261,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    finally:   # nến lỗi hay không có nến mới thì vẫn thử chấm RS từ dữ liệu đã lưu
+        try:
+            save_rs("--dry" in sys.argv)
+        except Exception as e:  # noqa: BLE001
+            print("RS VN-Index: lỗi,", e)
